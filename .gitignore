@@ -1,0 +1,61 @@
+# ==========================================================
+# DADOS SENSÍVEIS — nada aqui pode entrar no git, nunca.
+# Ver docs/adr/0004-dados-sensiveis-e-repositorio-publico.md
+# ==========================================================
+
+# Relatórios reais e qualquer PDF
+*.pdf
+testdata/*.pdf
+testdata/*.json
+
+# Golden files: contêm os valores parseados, ou seja, o extrato inteiro
+# em formato greppável. Pior que o PDF.
+*.golden.json
+
+# ÚNICA exceção, por caminho exato e não por padrão: a fixture sintética,
+# gerada por tools/gen-fixture. Um padrão como *_sintetico_*.pdf seria frouxo
+# demais — bastaria renomear o PDF real para escapar.
+!testdata/fixture-sintetica.pdf
+!testdata/fixture-sintetica.golden.json
+
+# Blobstore local — os PDFs originais de todos os imports
+/storage/
+
+# Dumps e backups de banco
+*.sql.gz
+*.dump
+dump/
+backups/
+
+# Arquivos marcados como locais
+*.local.md
+*.local.json
+*.local.yaml
+
+# Env e credenciais
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Screenshots — vazamento clássico: print do dashboard com saldo real
+docs/screenshots/
+*.png
+*.jpg
+*.jpeg
+!docs/diagrams/*.png
+
+# ==========================================================
+# Build
+# ==========================================================
+/bin/
+*.test
+*.out
+
+web/node_modules/
+web/.next/
+web/out/
+web/.env*.local
+
+.DS_Store

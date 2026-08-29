@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Rede de segurança contra commit de dado financeiro real.
+# Instale com:  git config core.hooksPath scripts/hooks
+#
+# ATENÇÃO: isto é rede de segurança, não garantia. Pode ser burlado com
+# `git commit --no-verify`, e não cobre tudo. A garantia real é dado real
+# nunca existir dentro do diretório do repo.
+
+set -uo pipefail
+fail=0
+files=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$files" ] && exit 0
+
+block() { echo "  BLOQUEADO  $1"; echo "             $2"; fail=1; }
+
+for f in $files; do
+  # Únicos arquivos de dado permitidos, por caminho exato.
+  case "$f" in
+    testdata/fixture-sintetica.pdf|testdata/fixture-sintetica.golden.json) continue ;;
+  esac
+  case "$f" in
+    *.pdf)              block "$f" "PDF nunca entra no repo." ;;
+    *.golden.json)      block "$f" "Golden file contém o extrato parseado." ;;
+    storage/*)          block "$f" "Blobstore contém os PDFs originais." ;;
+    .env)               block "$f" "Use .env.example." ;;
+    *.local.*)          block "$f" "Arquivos .local.* são deliberadamente locais." ;;
+    *.dump|*.sql.gz)    block "$f" "Dump de banco contém dado de cliente." ;;
+  esac
+done
+
+# Conteúdo: procura padrões de dado pessoal nos arquivos em stage.
+for f in $files; do
+  [ -f "$f" ] || continue
+  case "$f" in *.png|*.jpg|*.jpeg|*.pdf|*.zip) continue ;; esac
+  content=$(git show ":$f" 2>/dev/null) || continue
+
+  # CPF formatado
+  echo "$content" | grep -qE '[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}' \
+    && block "$f" "Parece conter CPF."
+
+  # Conta mascarada no formato do relatório (asteriscos seguidos de dígitos)
+  echo "$content" | grep -qE '\*{4,}[0-9]{3,}' \
+    && block "$f" "Parece conter número de conta mascarado."
+
+  # Nome do relatório original
+  echo "$content" | grep -qiE 'Relat.rio de Investimentos Vis.o 360' \
+    && block "$f" "Referencia o nome do arquivo de relatório real."
+done
+
+if [ "$fail" -ne 0 ]; then
+  cat <<'MSG'
+
+Commit abortado: possível dado sensível.
+
+Se for falso positivo, revise com cuidado antes de usar --no-verify.
+Lembre-se: histórico do git é permanente. Se subir, subiu.
+MSG
+  exit 1
+fi
+exit 0

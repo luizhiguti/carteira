@@ -1,0 +1,164 @@
+# -*- coding: utf-8 -*-
+"""Gera um PDF sintético no formato do relatório Visão 360°.
+Nenhum dado real. Ver docs/adr/0004."""
+import json
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.units import mm
+from reportlab.lib import colors
+from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table,
+                                TableStyle, PageBreak)
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.enums import TA_LEFT
+
+d = json.load(open("dados.json"))
+NAVY, GREY = colors.HexColor("#0B2E5C"), colors.HexColor("#6B7280")
+
+def br(v):
+    s = f"{float(v):,.2f}"
+    return s.replace(",", "@").replace(".", ",").replace("@", ".")
+
+H1 = ParagraphStyle("H1", fontName="Helvetica", fontSize=19, textColor=NAVY, spaceAfter=2)
+SUB = ParagraphStyle("SUB", fontName="Helvetica", fontSize=9.5, textColor=GREY, spaceAfter=8)
+UPD = ParagraphStyle("UPD", fontName="Helvetica-Bold", fontSize=7.5, textColor=NAVY, spaceAfter=10)
+INST = ParagraphStyle("INST", fontName="Helvetica-Bold", fontSize=10, textColor=NAVY, spaceBefore=8, spaceAfter=5)
+SEC = ParagraphStyle("SEC", fontName="Helvetica-Bold", fontSize=8.5, textColor=colors.black, spaceBefore=8, spaceAfter=4)
+BODY = ParagraphStyle("BODY", fontName="Helvetica", fontSize=8, textColor=colors.black, alignment=TA_LEFT)
+FOOT = ParagraphStyle("FOOT", fontName="Helvetica", fontSize=6.5, textColor=GREY, spaceBefore=14)
+
+def head(title, sub, valores=True):
+    e = [Paragraph(title, H1), Paragraph(sub, SUB)]
+    e.append(Paragraph(f"Atualização: 12/03/2026" + ("&nbsp;"*70 + "Valores em BRL" if valores else ""), UPD))
+    return e
+
+def tbl(header, rows, aligns, widths, total_row=None):
+    data = [header] + rows + ([total_row] if total_row else [])
+    t = Table(data, colWidths=widths, hAlign="LEFT")
+    st = [("FONT",(0,0),(-1,0),"Helvetica-Bold",7.5),
+          ("FONT",(0,1),(-1,-1),"Helvetica",7.5),
+          ("TEXTCOLOR",(0,0),(-1,0),colors.black),
+          ("LINEBELOW",(0,0),(-1,0),0.6,colors.HexColor("#D1D5DB")),
+          ("TOPPADDING",(0,0),(-1,-1),4),("BOTTOMPADDING",(0,0),(-1,-1),4),
+          ("VALIGN",(0,0),(-1,-1),"MIDDLE")]
+    for i,a in enumerate(aligns):
+        st.append(("ALIGN",(i,0),(i,-1),a))
+    for r in range(1,len(rows)+1):
+        if r % 2 == 1:
+            st.append(("BACKGROUND",(0,r),(-1,r),colors.HexColor("#F7F8FA")))
+    if total_row:
+        n = len(data)-1
+        st += [("FONT",(0,n),(-1,n),"Helvetica-Bold",7.5),
+               ("BOX",(0,n),(-1,n),0.8,colors.HexColor("#7EA6E0")),
+               ("BACKGROUND",(0,n),(-1,n),colors.white)]
+    t.setStyle(TableStyle(st))
+    return t
+
+W = 470
+E = []
+
+# ---------- capa ----------
+E += [Spacer(1,120),
+      Paragraph("Relatório de<br/>Investimentos<br/>Visão 360°",
+                ParagraphStyle("cap",fontName="Helvetica",fontSize=30,leading=36,textColor=NAVY)),
+      Spacer(1,40),
+      Paragraph("<b>Ful*** ** ****lva</b><br/>Conta investimento ******000<br/>Perfil Moderado<br/><br/>"
+                "Período de 12/03/2026 a 12/03/2026<br/>Gerado em 12/03/2026 04:15", BODY),
+      Spacer(1,20),
+      Paragraph("FIXTURE SINTÉTICA — dados fictícios, gerada por tools/gen-fixture. "
+                "Não corresponde a nenhuma carteira real.", FOOT),
+      PageBreak()]
+
+# ---------- visão do patrimônio ----------
+E += head("Visão do patrimônio", f"Total do patrimônio: BRL {br(d['total'])}", False)
+inst = [[k,"BRL",br(v)] for k,v in d["instituicoes"].items()]
+merc = [[k,"BRL",br(v)] for k,v in d["mercados"].items()]
+E += [Paragraph("Alocação por instituição Global", SEC),
+      tbl(["Instituição","Moeda","Valor bruto"], inst, ["LEFT","LEFT","RIGHT"], [250,60,120],
+          ["Total","",br(d["total"])]),
+      Paragraph("Alocação por mercado Global", SEC),
+      tbl(["Mercados","Moeda","Valor bruto"], merc, ["LEFT","LEFT","RIGHT"], [250,60,120],
+          ["Total","",br(d["total"])]),
+      Paragraph(f"*Os valores apresentados nos gráficos acima foram calculados com base na taxa de câmbio "
+                f"do dia 10/03/2026, de R$ {br(d['fx'])} por dólar.", FOOT), PageBreak()]
+
+# ---------- classes onshore ----------
+c = d["classes"]
+E += head("Classes de ativos Onshore", "Alocação por Estratégia Onshore")
+E += [tbl(["Classes/Estratégias","Valor bruto"],
+          [[k,br(v)] for k,v in c.items() if k!="total"], ["LEFT","RIGHT"], [330,140],
+          ["Total", br(c["total"])]), PageBreak()]
+
+# ---------- renda fixa por emissor ----------
+E += head("Renda Fixa Onshore", "Alocação por Emissor", False)
+E += [tbl(["Emissor","Quantidade de Ativos","Valor bruto"],
+          [[k,str(v[0]),br(v[1])] for k,v in d["emissores"].items()],
+          ["LEFT","CENTER","RIGHT"], [250,110,110],
+          ["Total","3",br(d["mercados"]["Renda Fixa"])]), PageBreak()]
+
+# ---------- internacional ----------
+E += head("Carteira de Investimentos", "Internacional")
+E += [Paragraph("BTG Internacional Investimentos", INST),
+      Paragraph("Conta Corrente de Investimentos", SEC),
+      tbl(["Data","Saldo"], [["12/03/2026", br(d["cc"]["BTG Internacional Investimentos"])]],
+          ["LEFT","RIGHT"], [330,140]),
+      Paragraph("ETF", SEC),
+      tbl(["Ativo<br/>Exchange","Quantidade","Preço","Preço<br/>Médio","Custo<br/>base","Saldo","Atualização"],
+          [[Paragraph(f"{n}<br/><font size=6>{t} | {x}</font>", BODY), q, br(p), br(pm), br(cb), br(s), "12/03/26"]
+           for n,t,x,q,p,pm,cb,s in d["etf"]],
+          ["LEFT","RIGHT","RIGHT","RIGHT","RIGHT","RIGHT","CENTER"],
+          [130,50,52,52,58,58,55],
+          ["Total","","","","",br(d["tot_etf"]),""]), PageBreak()]
+
+# ---------- renda fixa detalhe ----------
+E += head("Carteira de Investimentos", "Renda Fixa")
+E += [Paragraph("BTG Investimentos", INST), Paragraph("CDB", SEC),
+      tbl(["Produto<br/>Emissor","Vencimento","Taxa de<br/>aplicação","Quantidade","Preço","Saldo líquido","Saldo bruto"],
+          [[Paragraph(f"{p}<br/><font size=6>{e}</font>", BODY), v, tx, br(q), pr, br(sl), br(sb)]
+           for p,e,v,tx,q,pr,sl,sb in d["cdb"]],
+          ["LEFT","CENTER","CENTER","RIGHT","RIGHT","RIGHT","RIGHT"],
+          [120,55,58,52,60,60,60],
+          ["Total","","","","",br(sum(float(r[6]) for r in d["cdb"])),br(d["tot_cdb"])])]
+for p,e,v,tx,q,pr,s in d["td"]:
+    E += [Paragraph(p, SEC),
+          tbl(["Produto<br/>Emissor","Vencimento","Taxa de<br/>aplicação","Quantidade","Preço","Saldo líquido","Saldo bruto"],
+              [[Paragraph(f"{p}<br/><font size=6>{e}</font>", BODY), v, tx, br(q), pr, br(s), br(s)]],
+              ["LEFT","CENTER","CENTER","RIGHT","RIGHT","RIGHT","RIGHT"],
+              [120,55,58,52,60,60,60], ["Total","","","","",br(s),br(s)])]
+E += [PageBreak()]
+
+# ---------- renda variável ----------
+E += head("Carteira de Investimentos", "Renda Variável")
+E += [Paragraph("BTG Investimentos", INST), Paragraph("Ações", SEC),
+      tbl(["Ação","Quantidade","Preço","Saldo bruto","Atualização"],
+          [[t, br(q), br(p), br(v), "11/03/26"] for t,q,p,v in d["acoes"]],
+          ["LEFT","RIGHT","RIGHT","RIGHT","CENTER"], [110,90,80,100,90],
+          ["Total","","",br(d["tot_acoes"]),""]),
+      Paragraph("Fundos Imobiliários", SEC),
+      tbl(["Ação","Quantidade","Preço","Saldo bruto","Atualização"],
+          [[t, br(q), br(p), br(v), "11/03/26"] for t,q,p,v in d["fiis"]],
+          ["LEFT","RIGHT","RIGHT","RIGHT","CENTER"], [110,90,80,100,90],
+          ["Total","","",br(d["tot_fiis"]),""]),
+      Paragraph("Aluguel de Ações", SEC),
+      tbl(["Ação","Quantidade","Posição","Data da<br/>operação","Data de<br/>vencimento","Taxa ano %","Valor<br/>contratado","Resultado<br/>líquido"],
+          [[t, br(q), "Doador", "10/03/26", "12/04/26", br(tx)+"%", vc, br(rl)] for t,q,tx,vr,vc,rl in d["aluguel"]],
+          ["LEFT","RIGHT","CENTER","CENTER","CENTER","RIGHT","RIGHT","RIGHT"],
+          [50,52,48,55,58,52,75,60],
+          ["Total","","","","","","",br(d["tot_aluguel"])]), PageBreak()]
+
+# ---------- cripto + CC ----------
+E += head("Carteira de Investimentos", "CriptoAtivos")
+E += [Paragraph("BTG Investimentos", INST), Paragraph("CriptoAtivos", SEC),
+      tbl(["Produto","Quantidade disponível","Valor investido","Saldo bruto"],
+          [[n, q, br(vi), br(sb)] for n,q,vi,sb in d["cripto"]],
+          ["LEFT","RIGHT","RIGHT","RIGHT"], [150,120,100,100],
+          ["Total","","",br(d["mercados"]["CriptoAtivos"])]),
+      Spacer(1,20)]
+E += head("Carteira de Investimentos", "Conta Corrente")
+for k in ["BTG Investimentos","BTG Banking","Nubank"]:
+    E += [Paragraph(k, INST), Paragraph("Conta Corrente de Investimentos", SEC),
+          tbl(["Data","Saldo"], [["12/03/2026", br(d["cc"][k])]], ["LEFT","RIGHT"], [330,140])]
+
+SimpleDocTemplate("visao360_sintetico_20260312.pdf", pagesize=A4,
+                  leftMargin=18*mm, rightMargin=18*mm,
+                  topMargin=16*mm, bottomMargin=16*mm,
+                  title="Relatorio Sintetico", author="gen-fixture").build(E)
+print("PDF gerado")

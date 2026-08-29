@@ -1,0 +1,33 @@
+{
+  "go.useLanguageServer": true,
+  "go.lintTool": "staticcheck",
+  "go.testFlags": ["-race"],
+  "[go]": {
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "golang.go",
+    "editor.codeActionsOnSave": { "source.organizeImports": "explicit" }
+  },
+  "[typescript]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "[typescriptreact]": { "editor.defaultFormatter": "esbenp.prettier-vscode" },
+  "editor.formatOnSave": true,
+  "files.exclude": {
+    "**/node_modules": true,
+    "**/.next": true,
+    "storage": true
+  },
+  "search.exclude": {
+    "web/package-lock.json": true,
+    "internal/store/*.sql.go": true
+  },
+  "sqltools.connections": [
+    {
+      "name": "carteira local",
+      "driver": "PostgreSQL",
+      "server": "localhost",
+      "port": 5433,
+      "database": "carteira",
+      "username": "carteira",
+      "password": "carteira"
+    }
+  ]
+}

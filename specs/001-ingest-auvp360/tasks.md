@@ -1,0 +1,64 @@
+# 001 — Tasks
+
+## Fase 0 — Spike (bloqueia todo o resto)
+
+- [ ] `go mod init`, adicionar `ledongthuc/pdf` e `shopspring/decimal`
+- [ ] `cmd/spike/main.go`: imprimir todos os `Text` fragments com X/Y/FontSize
+- [ ] Confirmar se números vêm inteiros ou fragmentados
+- [ ] Reconstruir a tabela de Ações (16 linhas × 5 colunas) e imprimir
+- [ ] Reconstruir a tabela de ETF (célula multi-linha com ticker/exchange)
+- [ ] **Decisão:** seguir em Go ou ativar plano B (pdfplumber). Registrar ADR.
+
+## Extração
+
+- [ ] `fragments.go` — extração + normalização do eixo Y
+- [ ] `lines.go` — agrupamento por Y, ordenação por X, inserção de espaços
+- [ ] Teste: linha de cabeçalho de Ações reconstruída corretamente
+- [ ] `numbers.go` — decimal pt-BR, datas curtas e longas, taxas
+- [ ] Fuzz test no parser de decimal
+- [ ] `sections.go` — âncoras textuais, continuação entre páginas
+- [ ] `tables.go` — detecção de cabeçalho e limites de coluna
+- [ ] Heurística de célula multi-linha por FontSize
+
+## Schemas
+
+- [ ] `TableSchema` genérico + validação de cabeçalho
+- [ ] Ações e Fundos Imobiliários
+- [ ] ETF internacional (com preço médio e custo base)
+- [ ] CDB
+- [ ] Tesouro Direto (N tabelas sob o mesmo mercado)
+- [ ] CriptoAtivos (preservar 14 casas decimais)
+- [ ] Conta Corrente (onshore e internacional)
+- [ ] Aluguel de Ações
+- [ ] Metadados da capa: conta, perfil, período, geração
+- [ ] Rodapé de câmbio: `fx_rate` e `fx_rate_date`
+
+## Reconciliação
+
+- [ ] `reconcile.go` com as 9 invariantes hard
+- [ ] 2 invariantes soft com log de warning
+- [ ] Tolerância configurável, default R$ 0,05
+- [ ] Erro descritivo: invariante, esperado, obtido, diferença
+- [ ] Fixtures sintéticas violando cada invariante
+
+## Golden
+
+- [ ] Copiar PDF de referência para `testdata/`
+- [ ] `make golden`
+- [ ] `.golden.json` revisado linha a linha contra o PDF
+- [ ] Teste de regressão no CI
+
+## Persistência
+
+- [ ] Migrations (ver `specs/002-dominio-snapshot`)
+- [ ] `sqlc` configurado
+- [ ] Insert de snapshot + posições em transação única
+- [ ] `file_sha256` → 409 em duplicata
+- [ ] Versionamento por `reference_date` com `superseded_at`
+
+## API de upload
+
+- [ ] `POST /api/portfolios/{id}/snapshots` multipart
+- [ ] Limite de 10MB, validação de magic bytes de PDF
+- [ ] 422 com lista de invariantes violadas quando reconciliação falha
+- [ ] 201 com resumo do snapshot no sucesso
