@@ -26,6 +26,19 @@ git config core.hooksPath scripts/hooks 2>/dev/null \
   && echo "==> hook pre-commit ativado" \
   || echo "!! não foi possível ativar o hook (rode 'git init' antes)"
 
+# ---------- detecção do go no Windows ----------
+if ! command -v go >/dev/null 2>&1; then
+  if [ -d "/c/Program Files/Go/bin" ]; then
+    export PATH="/c/Program Files/Go/bin:$PATH"
+  fi
+fi
+if command -v go >/dev/null 2>&1; then
+  GOPATH_BIN="$(go env GOPATH 2>/dev/null)/bin"
+  if [ -n "$GOPATH_BIN" ]; then
+    export PATH="$GOPATH_BIN:$PATH"
+  fi
+fi
+
 # ---------- go ----------
 if [ ! -f go.mod ]; then
   go mod init "$MODULE"

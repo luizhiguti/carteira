@@ -12,25 +12,33 @@ mkdir carteira && cd carteira
 git init
 ```
 
-Copie para dentro: `CLAUDE.md`, `PASSOS.md`, `specs/`, `docs/`, `bootstrap.sh`,
-`docker-compose.yml`, `Makefile`, `sqlc.yaml`, `.gitignore`, `.env.example`,
-`.vscode/`.
+Copie para dentro: `GEMINI.md` (e `CLAUDE.md`), `PASSOS.md`, `specs/`, `docs/`,
+`bootstrap.sh`, `bootstrap.ps1`, `docker-compose.yml`, `Makefile`, `task.ps1`,
+`sqlc.yaml`, `.gitignore`, `.env.example`, `.vscode/`, `.agents/`.
 
 ```bash
 git add -A && git commit -m "specs: definição inicial do MVP"
 ```
 
-**Commite os specs antes do código.** É o que faz o Claude Code tratá-los como
+**Commite os specs antes do código.** É o que faz o modelo de IA tratá-los como
 contrato em vez de sugestão — e o que te dá um diff legível quando um spec mudar.
 
 ---
 
 ## Etapa 1 — Backend
 
-Pré-requisitos: Go (1.24+), Docker, Node 20+.
+Pré-requisitos: Go (1.23+), Docker, Node 20+.
+
+**No Git Bash / Linux / macOS:**
 
 ```bash
 bash bootstrap.sh github.com/SEU_USUARIO/carteira
+```
+
+**No Windows PowerShell:**
+
+```powershell
+.\bootstrap.ps1 github.com/SEU_USUARIO/carteira
 ```
 
 Depois, duas coisas manuais:
@@ -38,10 +46,20 @@ Depois, duas coisas manuais:
 1. A fixture sintética já vem no repo, em `testdata/fixture-sintetica.pdf`.
    Copie **também** o seu relatório real para `testdata/real.pdf` — ele é
    gitignored e nunca sai da sua máquina.
-2. Confirme que `$(go env GOPATH)/bin` está no `PATH` (goose e sqlc vivem lá).
+2. Confirme que `$(go env GOPATH)/bin` (ou `$env:GOPATH\bin` no Windows) está no `PATH`
+   (goose e sqlc vivem lá).
+
+**Subir o banco:**
 
 ```bash
+# Git Bash
 make db-up          # Postgres em localhost:5433
+
+# PowerShell
+.\task.ps1 db-up
+```
+
+```bash
 git add -A && git commit -m "chore: bootstrap do backend"
 ```
 
@@ -73,8 +91,7 @@ API, e a API só depois que o parser funcionar.
 
 ## Etapa 3 — PORTÃO: o spike de PDF
 
-Abra o repo no VSCode e rode o Claude Code da raiz, para ele carregar o
-`CLAUDE.md`.
+Abra o repo e verifique que `GEMINI.md` está na raiz.
 
 **Prompt:**
 
@@ -83,6 +100,7 @@ Abra o repo no VSCode e rode o Claude Code da raiz, para ele carregar o
 > não precisa de teste, nem de estrutura, nem de tratamento de erro elegante.
 >
 > O objetivo é responder três perguntas, imprimindo evidência no stdout:
+>
 > 1. Os fragmentos de texto vêm com coordenadas X/Y confiáveis?
 > 2. Os números vêm inteiros (`1.100,59`) ou fragmentados (`1` `.` `100` `,` `59`)?
 > 3. Dá para reconstruir a tabela de Ações da carteira de Renda Variável com as
@@ -91,8 +109,14 @@ Abra o repo no VSCode e rode o Claude Code da raiz, para ele carregar o
 > Use `testdata/fixture-sintetica.pdf`. Não escreva nada em
 > `internal/ingest/` ainda.
 
+**Execução:**
+
 ```bash
+# Git Bash
 make spike
+
+# PowerShell
+.\task.ps1 spike
 ```
 
 **Critério de saída:** as 12 linhas de Ações impressas com ticker, quantidade,
@@ -111,7 +135,7 @@ Depois, o teste mais duro: a tabela de ETF, que tem célula de duas linhas
 **Se passar:** siga para a Etapa 4.
 
 **Se travar em uma sessão:** pare. Ative o plano B do `plan.md` (sidecar Python
-com `pdfplumber`) e peça ao Claude Code para escrever
+com `pdfplumber`) e peça ao modelo para escrever
 `docs/adr/0004-extracao-de-pdf.md` registrando o que falhou e por quê. Não
 insista — isso é decisão de arquitetura, não teimosia.
 
@@ -121,7 +145,7 @@ insista — isso é decisão de arquitetura, não teimosia.
 
 **Prompt:**
 
-> Leia `specs/001-ingest-auvp360/{spec,plan,tasks}.md` e `CLAUDE.md`.
+> Leia `specs/001-ingest-auvp360/{spec,plan,tasks}.md` e `GEMINI.md`.
 > Execute as tasks da seção "Extração" do `tasks.md`, na ordem, marcando cada
 > uma conforme concluir.
 >
@@ -129,7 +153,7 @@ insista — isso é decisão de arquitetura, não teimosia.
 > depende dele. Só depois `fragments.go` e `lines.go`.
 >
 > Não avance para "Schemas" ainda. Pare quando as tasks de "Extração"
-> estiverem todas marcadas e `make test` passar.
+> estiverem todas marcadas e `make test` (ou `.\task.ps1 test`) passar.
 
 Depois, uma sessão por bloco do `tasks.md`: **Schemas** → **Reconciliação** →
 **Golden**.
@@ -152,14 +176,18 @@ Apague `cmd/spike/`.
 > migration por arquivo com `-- +goose Up` e `-- +goose Down`.
 > Depois escreva as queries em `internal/store/queries/` e rode `sqlc generate`.
 >
-> Atenção ao `CLAUDE.md`: `numeric` mapeia para `decimal.Decimal`, e toda query
+> Atenção ao `GEMINI.md`: `numeric` mapeia para `decimal.Decimal`, e toda query
 > sobre tabela com dado de cliente recebe `account_id` no `WHERE`.
 >
 > Inclua uma migration de seed com uma account, três usuários, três carteiras e
 > a fonte `AUVP_360`.
 
 ```bash
+# Git Bash
 make migrate && make sqlc && make test
+
+# PowerShell
+.\task.ps1 migrate; .\task.ps1 sqlc; .\task.ps1 test
 ```
 
 ---
@@ -169,9 +197,10 @@ make migrate && make sqlc && make test
 **Prompt:**
 
 > Leia `specs/003-api-consulta/spec.md`, seção Snapshots, e a regra
-> "Import é serviço, não handler" do `CLAUDE.md`.
+> "Import é serviço, não handler" do `GEMINI.md`.
 >
 > Implemente:
+>
 > 1. `internal/blobstore` — interface + implementação em filesystem local
 > 2. `internal/ingest/service.go` — orquestra parse, reconciliação, resolução
 >    de ativos, blobstore e persistência, em transação única
@@ -217,11 +246,11 @@ ser hipótese.
 
 ## Ritmo
 
-Uma etapa por sessão de Claude Code, com commit no fim. Duas coisas para não
-fazer:
+Uma etapa por sessão com commit no fim. Duas coisas para não fazer:
 
-**Não peça duas etapas de uma vez.** Contexto longo é onde o Claude Code começa
-a inventar regra que não está no spec.
+**Não peça duas etapas de uma vez.** Contexto longo é onde o modelo começa a
+inventar regras que não estão no spec. Use o modo de planejamento para etapas
+complexas.
 
 **Quando o spec estiver errado, corrija o spec primeiro** e commite essa
 correção separada do código. Spec desatualizado é pior que spec nenhum: nas
