@@ -18,8 +18,8 @@
 - [x] `numbers.go` — decimal pt-BR, datas curtas e longas, taxas
 - [x] Fuzz test no parser de decimal
 - [x] `sections.go` — âncoras textuais, continuação entre páginas
-- [ ] `tables.go` — detecção de cabeçalho e limites de coluna
-- [ ] Heurística de célula multi-linha por FontSize
+- [x] `tables.go` — detecção de cabeçalho e limites de coluna
+- [x] Heurística de célula multi-linha por FontSize
 
 ## Schemas
 
