@@ -32,8 +32,10 @@ func (l Line) Text() string {
 }
 
 // groupIntoLines agrupa fragmentos em linhas visuais: mesmo yTop dentro de
-// 0.3 x FontSize. A ordem do content stream não é a visual (no relatório real,
-// o título da instituição vem depois das tabelas), então tudo é reordenado.
+// 0.3 x FontSize, usando a menor das duas fontes — título e subtítulo de
+// tamanhos diferentes com baselines próximas são duas linhas, não uma.
+// A ordem do content stream não é a visual (no relatório real, o título da
+// instituição vem depois das tabelas), então tudo é reordenado.
 func groupIntoLines(fs []Fragment) []Line {
 	sorted := append([]Fragment(nil), fs...)
 	sort.SliceStable(sorted, func(i, j int) bool {
@@ -47,7 +49,7 @@ func groupIntoLines(fs []Fragment) []Line {
 	for _, f := range sorted {
 		if n := len(lines); n > 0 {
 			l := &lines[n-1]
-			if l.Page == f.Page && math.Abs(f.YTop-l.YTop) <= 0.3*math.Max(f.Size, l.Fragments[0].Size) {
+			if l.Page == f.Page && math.Abs(f.YTop-l.YTop) <= 0.3*math.Min(f.Size, l.Fragments[0].Size) {
 				l.Fragments = append(l.Fragments, f)
 				continue
 			}

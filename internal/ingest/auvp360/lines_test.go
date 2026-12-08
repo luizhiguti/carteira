@@ -29,6 +29,18 @@ func TestGroupIntoLinesClustersByYTolerance(t *testing.T) {
 	}
 }
 
+func TestGroupIntoLinesToleranceUsesSmallerFont(t *testing.T) {
+	// Título de 19pt e subtítulo de 9.5pt com baselines a 4.5pt: são duas
+	// linhas. Com a fonte maior (0.3 x 19 = 5.7pt) seriam fundidas.
+	ls := groupIntoLines([]Fragment{
+		frag(1, 57, 270, 70.35, 19, "Carteira de Investimentos"),
+		frag(1, 57, 120, 74.85, 9.5, "Renda Variável"),
+	})
+	if got, want := lineTexts(ls), []string{"Carteira de Investimentos", "Renda Variável"}; !slices.Equal(got, want) {
+		t.Errorf("linhas = %q, quer %q", got, want)
+	}
+}
+
 func TestGroupIntoLinesOrdersByX(t *testing.T) {
 	ls := groupIntoLines([]Fragment{
 		frag(1, 40, 50, 100, 10, "c"),
