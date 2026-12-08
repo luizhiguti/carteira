@@ -9,14 +9,6 @@ import (
 	"github.com/shopspring/decimal"
 )
 
-func labels(tb Table) []string {
-	var out []string
-	for _, c := range tb.Columns {
-		out = append(out, c.Label)
-	}
-	return out
-}
-
 func rowTexts(cells []Cell) []string {
 	var out []string
 	for _, c := range cells {

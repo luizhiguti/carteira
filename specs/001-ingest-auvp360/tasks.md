@@ -23,16 +23,16 @@
 
 ## Schemas
 
-- [ ] `TableSchema` genérico + validação de cabeçalho
-- [ ] Ações e Fundos Imobiliários
-- [ ] ETF internacional (com preço médio e custo base)
-- [ ] CDB
-- [ ] Tesouro Direto (N tabelas sob o mesmo mercado)
-- [ ] CriptoAtivos (preservar 14 casas decimais)
-- [ ] Conta Corrente (onshore e internacional)
-- [ ] Aluguel de Ações
-- [ ] Metadados da capa: conta, perfil, período, geração
-- [ ] Rodapé de câmbio: `fx_rate` e `fx_rate_date`
+- [x] `TableSchema` genérico + validação de cabeçalho
+- [x] Ações e Fundos Imobiliários
+- [x] ETF internacional (com preço médio e custo base)
+- [x] CDB
+- [x] Tesouro Direto (N tabelas sob o mesmo mercado)
+- [x] CriptoAtivos (preservar 14 casas decimais)
+- [x] Conta Corrente (onshore e internacional)
+- [x] Aluguel de Ações
+- [x] Metadados da capa: conta, perfil, período, geração
+- [x] Rodapé de câmbio: `fx_rate` e `fx_rate_date`
 
 ## Reconciliação
 
