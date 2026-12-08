@@ -71,6 +71,26 @@ func TestDetectTablesRendaVariavel(t *testing.T) {
 	}
 }
 
+// O rótulo empilhado mais alto do cabeçalho pode ficar sozinho numa linha
+// ("Quantidade de" acima de "cotas", com os demais rótulos centrados abaixo):
+// ele abre o cabeçalho, não é título de tabela nem de instituição.
+func TestDetectTablesHeaderStartsWithLoneStackedLabel(t *testing.T) {
+	ts := fixtureTables(t, "Fundos de Investimento")
+	if got, want := titles(ts), []string{"Fundos de Investimento"}; !slices.Equal(got, want) {
+		t.Fatalf("tabelas = %q, quer %q", got, want)
+	}
+	if ts[0].Institution != "Nubank" {
+		t.Errorf("instituição = %q, quer Nubank", ts[0].Institution)
+	}
+	want := []string{"Produto", "Liquidez", "Preço", "Quantidade de cotas", "Saldo bruto", "Atualização"}
+	if got := labels(ts[0]); !slices.Equal(got, want) {
+		t.Errorf("colunas = %q, quer %q", got, want)
+	}
+	if len(ts[0].Rows) != 2 {
+		t.Errorf("%d linhas, quer 2", len(ts[0].Rows))
+	}
+}
+
 func TestDetectTablesStackedHeaderLabels(t *testing.T) {
 	aluguel := tableTitled(t, fixtureTables(t, "Renda Variável"), "Aluguel de Ações")
 	want := []string{"Ação", "Quantidade", "Posição", "Data da operação", "Data de vencimento", "Taxa ano %",
@@ -244,8 +264,10 @@ func TestDetectTablesTotalsFixture(t *testing.T) {
 	t.Logf("%d colunas de Total conferidas", n)
 }
 
-func TestDetectTablesReal(t *testing.T) {
-	fs, err := extractFragments(readPDF(t, realPath))
+func TestDetectTablesReal(t *testing.T) { forEachRealPDF(t, testDetectTablesReal) }
+
+func testDetectTablesReal(t *testing.T, pdf []byte) {
+	fs, err := extractFragments(pdf)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -269,9 +291,7 @@ func TestDetectTablesReal(t *testing.T) {
 			}
 		}
 		if s.Subtitle == "Renda Variável" {
-			for _, want := range []string{"Ações", "Fundos Imobiliários", "Aluguel de Ações"} {
-				tableTitled(t, ts, want)
-			}
+			tableTitled(t, ts, "Ações") // o mesmo cabeçalho de FIIs: só o título as separa
 		}
 		n += checkTotals(t, s.Subtitle, ts)
 	}

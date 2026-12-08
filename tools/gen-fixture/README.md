@@ -4,7 +4,7 @@ Gera a fixture sintética usada nos testes. **Nenhum dado real.**
 
 ```bash
 pip install -r requirements.txt
-python gen.py     # monta a carteira fictícia e verifica as 9 invariantes
+python gen.py     # monta a carteira fictícia e verifica as 10 invariantes
 python mkpdf.py   # renderiza o PDF
 cp visao360_sintetico_*.pdf ../../testdata/fixture-sintetica.pdf
 ```

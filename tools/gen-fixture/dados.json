@@ -1,5 +1,5 @@
 {
- "total": "222009.84",
+ "total": "229706.05",
  "fx": "5.42",
  "fx_date": "2026-03-10",
  "ref": "2026-03-12",
@@ -8,22 +8,24 @@
   "Internacional": "63730.94",
   "Conta Corrente": "8600.34",
   "CriptoAtivos": "16331.74",
-  "Renda Fixa": "12047.31",
+  "Renda Fixa": "17364.34",
+  "Fundos": "2379.18",
   "Valores em Trânsito": "318.40"
  },
  "instituicoes": {
   "BTG Investimentos": "149725.85",
   "BTG Banking": "8412.66",
   "BTG Internacional Investimentos": "63737.25",
-  "Nubank": "134.08"
+  "Nubank": "7830.29"
  },
  "classes": {
-  "Pré-fixado": "2418.77",
+  "Pré-fixado": "4941.97",
   "Inflação": "9489.86",
-  "Pós-fixado": "138.68",
+  "Pós-fixado": "4452.43",
+  "Multimercado": "859.26",
   "Renda Variável": "71532.11",
   "Alternativo": "65780.74",
-  "total": "149360.16"
+  "total": "157056.37"
  },
  "acoes": [
   [
@@ -219,10 +221,61 @@
    "5749.22"
   ]
  ],
+ "rf_nubank": [
+  [
+   "LCA",
+   "LCA",
+   "BANCO INTER S.A.",
+   "20/07/28",
+   "92,00% do CDI",
+   "2",
+   "1043.5120",
+   "2087.02",
+   "2087.02"
+  ],
+  [
+   "RDB",
+   "RDB",
+   "NU FINANCEIRA S.A. - SOCIEDADE DE CREDITO FINANCIAMENTO E INVESTIMENTO",
+   "05/11/27",
+   "100,00% do CDI",
+   "650",
+   "1.0874",
+   "697.21",
+   "706.81"
+  ],
+  [
+   "LTN",
+   "LTN",
+   "BACEN-BANCO CENTRAL DO BRASIL - RJ",
+   "01/01/29",
+   "12,35% a.a.",
+   "3.40",
+   "742.1180",
+   "2480.15",
+   "2523.20"
+  ]
+ ],
+ "fundos": [
+  [
+   "ALFA RESERVA FUNDO DE INVESTIMENTO RENDA FIXA REFERENCIADO DI CREDITO PRIVADO",
+   "D+1",
+   "1.28",
+   "1187.44",
+   "1519.92"
+  ],
+  [
+   "BETA MULTIMERCADO FUNDO DE INVESTIMENTO EM COTAS",
+   "D+30",
+   "2.07",
+   "415.10",
+   "859.26"
+  ]
+ ],
  "emissores": {
   "BACEN-BANCO CENTRAL DO BRASIL - RJ": [
-   2,
-   "9489.86"
+   3,
+   "12013.06"
   ],
   "BANCO MODAL S.A.": [
    1,
@@ -231,6 +284,14 @@
   "BANCO BTG PACTUAL S A": [
    2,
    "138.68"
+  ],
+  "BANCO INTER S.A.": [
+   1,
+   "2087.02"
+  ],
+  "NU FINANCEIRA S.A. - SOCIEDADE DE CREDITO FINANCIAMENTO E INVESTIMENTO": [
+   1,
+   "706.81"
   ]
  },
  "etf": [

@@ -102,11 +102,13 @@ func TestLinesAcoesHeaderFixture(t *testing.T) {
 // No relatório real os glifos vêm um por Tj; sem a extração por text object
 // com largura real o rótulo sairia partido ("Saldo b ruto").
 func TestLinesAcoesHeaderReal(t *testing.T) {
-	fs, err := extractFragments(readPDF(t, realPath))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, ok := findLine(groupIntoLines(fs), acoesHeader); !ok {
-		t.Fatalf("cabeçalho de Ações %q não reconstruído no relatório real", acoesHeader)
-	}
+	forEachRealPDF(t, func(t *testing.T, pdf []byte) {
+		fs, err := extractFragments(pdf)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, ok := findLine(groupIntoLines(fs), acoesHeader); !ok {
+			t.Fatalf("cabeçalho de Ações %q não reconstruído no relatório real", acoesHeader)
+		}
+	})
 }

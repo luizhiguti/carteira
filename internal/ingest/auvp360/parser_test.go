@@ -22,6 +22,8 @@ type dados struct {
 	Aluguel [][]string        `json:"aluguel"`
 	CDB     [][]string        `json:"cdb"`
 	TD      [][]string        `json:"td"`
+	RFNu    [][]string        `json:"rf_nubank"` // título da tabela + colunas do CDB
+	Fundos  [][]string        `json:"fundos"`
 	ETF     [][]string        `json:"etf"`
 	Cripto  [][]string        `json:"cripto"`
 	CC      map[string]string `json:"cc"`
@@ -105,8 +107,10 @@ func TestParseFixtureCounts(t *testing.T) {
 	got := map[string]int{
 		"renda fixa": len(r.FixedIncome), "ações": len(r.Stocks), "FIIs": len(r.REITs), "ETFs": len(r.ETFs),
 		"criptos": len(r.Crypto), "contas correntes": len(r.Cash), "aluguéis": len(r.StockLending),
+		"fundos": len(r.Funds),
 	}
-	want := map[string]int{"renda fixa": 5, "ações": 12, "FIIs": 6, "ETFs": 5, "criptos": 2, "contas correntes": 4, "aluguéis": 2}
+	want := map[string]int{"renda fixa": 8, "ações": 12, "FIIs": 6, "ETFs": 5, "criptos": 2, "contas correntes": 4,
+		"aluguéis": 2, "fundos": 2}
 	for k, w := range want {
 		if got[k] != w {
 			t.Errorf("%s: %d, quer %d", k, got[k], w)
@@ -173,8 +177,8 @@ func TestParseFixtureETF(t *testing.T) {
 func TestParseFixtureFixedIncome(t *testing.T) {
 	r := parseFixture(t)
 	d := loadDados(t)
-	if len(r.FixedIncome) != len(d.CDB)+len(d.TD) {
-		t.Fatalf("%d títulos, quer %d", len(r.FixedIncome), len(d.CDB)+len(d.TD))
+	if n := len(d.CDB) + len(d.TD) + len(d.RFNu); len(r.FixedIncome) != n {
+		t.Fatalf("%d títulos, quer %d", len(r.FixedIncome), n)
 	}
 	for i, w := range d.CDB {
 		g := r.FixedIncome[i]
@@ -201,6 +205,44 @@ func TestParseFixtureFixedIncome(t *testing.T) {
 		eqDec(t, "preço", g.Price, w[5])
 		eqDec(t, "saldo líquido", g.NetValue, w[6])
 		eqDec(t, "saldo bruto", g.GrossValue, w[6])
+	}
+	// Nubank: LCA e RDB com o layout do CDB; LTN sem o prefixo do Tesouro.
+	kinds := map[string][2]string{"LCA": {KindLCA, ""}, "RDB": {KindRDB, ""}, "LTN": {KindTesouroDireto, "LTN"}}
+	for i, w := range d.RFNu {
+		g := r.FixedIncome[len(d.CDB)+len(d.TD)+i]
+		k, ok := kinds[w[0]]
+		if !ok {
+			t.Fatalf("título %q sem tipo esperado no teste", w[0])
+		}
+		eqStr(t, w[0]+" tipo", g.Kind, k[0])
+		eqStr(t, w[0]+" série", g.Series, k[1])
+		eqStr(t, w[0]+" instituição", g.Institution, "Nubank")
+		eqStr(t, w[0]+" produto", g.Product, w[1])
+		eqStr(t, w[0]+" emissor", g.Issuer, w[2])
+		eqDate(t, w[0]+" vencimento", g.Maturity, w[3])
+		eqStr(t, w[0]+" taxa", g.RateText, w[4]) // "92,00% do" / "CDI" em duas linhas
+		eqDec(t, w[0]+" quantidade", g.Quantity, w[5])
+		eqDec(t, w[0]+" preço", g.Price, w[6])
+		eqDec(t, w[0]+" saldo líquido", g.NetValue, w[7])
+		eqDec(t, w[0]+" saldo bruto", g.GrossValue, w[8])
+	}
+}
+
+func TestParseFixtureFunds(t *testing.T) {
+	r := parseFixture(t)
+	d := loadDados(t)
+	if len(r.Funds) != len(d.Fundos) {
+		t.Fatalf("%d fundos, quer %d", len(r.Funds), len(d.Fundos))
+	}
+	for i, w := range d.Fundos {
+		g := r.Funds[i]
+		eqStr(t, "nome", g.Name, w[0]) // quebra em várias linhas na mesma fonte
+		eqStr(t, "liquidez", g.Liquidity, w[1])
+		eqDec(t, "preço", g.Price, w[2])
+		eqDec(t, "quantidade de cotas", g.Quantity, w[3])
+		eqDec(t, "saldo bruto", g.GrossValue, w[4])
+		eqDate(t, "priced_at", g.PricedAt, "12/03/26")
+		eqStr(t, "instituição", g.Institution, "Nubank")
 	}
 }
 
@@ -265,8 +307,10 @@ func TestParseFixtureStockLending(t *testing.T) {
 }
 
 // Relatório real: só propriedades, nenhum valor literal (ADR 0004).
-func TestParseReal(t *testing.T) {
-	r, err := Parse(readPDF(t, realPath))
+func TestParseReal(t *testing.T) { forEachRealPDF(t, testParseReal) }
+
+func testParseReal(t *testing.T, pdf []byte) {
+	r, err := Parse(pdf)
 	if err != nil {
 		t.Fatalf("Parse(real): %v", err)
 	}
@@ -296,6 +340,17 @@ func TestParseReal(t *testing.T) {
 	for _, c := range r.Crypto {
 		if c.Code == "" {
 			t.Error("cripto sem código")
+		}
+	}
+	for _, f := range r.FixedIncome {
+		if f.Issuer == "" || f.Maturity.IsZero() || !f.GrossValue.IsPositive() ||
+			(f.Kind == KindTesouroDireto) != (f.Series != "") {
+			t.Errorf("título %s sem emissor, vencimento ou saldo, ou série incoerente com o tipo", f.Kind)
+		}
+	}
+	for _, f := range r.Funds {
+		if f.Name == "" || f.Liquidity == "" || !f.GrossValue.IsPositive() {
+			t.Error("fundo sem nome, liquidez ou saldo")
 		}
 	}
 }

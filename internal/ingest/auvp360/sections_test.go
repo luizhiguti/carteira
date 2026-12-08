@@ -44,9 +44,12 @@ func fixtureSections(t *testing.T) []Section {
 
 const carteira = "Carteira de Investimentos"
 
+// fixtureRVPage é a página de Renda Variável da fixture sintética.
+const fixtureRVPage = 9
+
 func TestDetectSectionsCarteiraMarkets(t *testing.T) {
 	got := subtitlesOf(fixtureSections(t), carteira)
-	want := []string{"Internacional", "Renda Fixa", "Renda Variável", "CriptoAtivos", "Conta Corrente"}
+	want := []string{"Internacional", "Renda Fixa", "Fundos de Investimento", "Renda Variável", "CriptoAtivos", "Conta Corrente"}
 	if !slices.Equal(got, want) {
 		t.Errorf("mercados da carteira = %q, quer %q", got, want)
 	}
@@ -57,8 +60,8 @@ func TestDetectSectionsHeaderBlock(t *testing.T) {
 	if s.Updated != "12/03/2026" {
 		t.Errorf("Updated = %q, quer 12/03/2026 (linha \"Atualização:\" do cabeçalho)", s.Updated)
 	}
-	if !slices.Equal(s.Pages, []int{7}) {
-		t.Errorf("Pages = %v, quer [7]", s.Pages)
+	if !slices.Equal(s.Pages, []int{fixtureRVPage}) {
+		t.Errorf("Pages = %v, quer [%d]", s.Pages, fixtureRVPage)
 	}
 	body := bodyTexts(s)
 	if len(body) == 0 || body[0] != "BTG Investimentos" {
@@ -141,8 +144,10 @@ func TestDetectSectionsContinuationAcrossPages(t *testing.T) {
 	}
 }
 
-func TestDetectSectionsReal(t *testing.T) {
-	fs, err := extractFragments(readPDF(t, realPath))
+func TestDetectSectionsReal(t *testing.T) { forEachRealPDF(t, testDetectSectionsReal) }
+
+func testDetectSectionsReal(t *testing.T, pdf []byte) {
+	fs, err := extractFragments(pdf)
 	if err != nil {
 		t.Fatal(err)
 	}

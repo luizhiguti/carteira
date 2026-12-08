@@ -33,10 +33,16 @@
 - [x] Aluguel de Ações
 - [x] Metadados da capa: conta, perfil, período, geração
 - [x] Rodapé de câmbio: `fx_rate` e `fx_rate_date`
+- [x] LCA e RDB com o layout do CDB (lista fechada)
+- [x] Tesouro com a série nua no título (`LTN`)
+- [x] Fundos de Investimento (cabeçalho com rótulo empilhado sozinho no topo)
+- [x] Testes do relatório real sobre todo `testdata/real*.pdf`
 
 ## Reconciliação
 
-- [ ] `reconcile.go` com as 9 invariantes hard
+- [ ] Páginas-resumo: mercados, instituições, emissores e classes onshore
+      (insumo de H1, H2, H6–H10)
+- [ ] `reconcile.go` com as 10 invariantes hard
 - [ ] 2 invariantes soft com log de warning
 - [ ] Tolerância configurável, default R$ 0,05
 - [ ] Erro descritivo: invariante, esperado, obtido, diferença

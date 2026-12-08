@@ -54,13 +54,38 @@ td = [
 ]
 td_rows = [(p,e,v,tx,D(q),D(pr),m(D(s))) for p,e,v,tx,q,pr,s in td]
 tot_ntnbp = td_rows[0][6]; tot_ntnb1 = td_rows[1][6]
-mkt_rf = m(tot_cdb + tot_ntnbp + tot_ntnb1)
+
+# Renda fixa em outra instituição (Nubank): LCA e RDB têm o layout do CDB, e o
+# título público vem numa tabela intitulada só com a série ("LTN"), sem o
+# prefixo "TESOURO DIRETO - ". Cada tupla começa pelo título da tabela.
+# LCA é isenta de IR: saldo líquido = saldo bruto.
+rf_nu = [
+    ("LCA", "LCA", "BANCO INTER S.A.", "20/07/28", "92,00% do CDI",  "2",    "1043.5120", "2087.02", "2087.02"),
+    ("RDB", "RDB", "NU FINANCEIRA S.A. - SOCIEDADE DE CREDITO FINANCIAMENTO E INVESTIMENTO",
+                                       "05/11/27", "100,00% do CDI", "650",  "1.0874",    "697.21",  "706.81"),
+    ("LTN", "LTN", "BACEN-BANCO CENTRAL DO BRASIL - RJ", "01/01/29", "12,35% a.a.", "3.40", "742.1180", "2480.15", "2523.20"),
+]
+rf_nu_rows = [(t,a,b,c,d,D(q),D(pr),m(D(sl)),m(D(sb))) for t,a,b,c,d,q,pr,sl,sb in rf_nu]
+tot_lca, tot_rdb, tot_ltn = (rf_nu_rows[i][8] for i in range(3))
+mkt_rf = m(tot_cdb + tot_lca + tot_rdb + tot_ntnbp + tot_ntnb1 + tot_ltn)
 
 # emissores
 emis = {}
-emis["BACEN-BANCO CENTRAL DO BRASIL - RJ"] = (2, m(tot_ntnbp + tot_ntnb1))
+emis["BACEN-BANCO CENTRAL DO BRASIL - RJ"] = (3, m(tot_ntnbp + tot_ntnb1 + tot_ltn))
 emis["BANCO MODAL S.A."] = (1, cdb_rows[0][7])
 emis["BANCO BTG PACTUAL S A"] = (2, m(cdb_rows[1][7] + cdb_rows[2][7]))
+emis["BANCO INTER S.A."] = (1, tot_lca)
+emis["NU FINANCEIRA S.A. - SOCIEDADE DE CREDITO FINANCIAMENTO E INVESTIMENTO"] = (1, tot_rdb)
+
+# ---------------- Fundos de Investimento (Nubank) ----------------
+# Mercado "Fundos" no resumo, subtítulo "Fundos de Investimento" na carteira.
+# Nome longo, quebrando em várias linhas na mesma célula, como no real.
+fundos = [
+    ("ALFA RESERVA FUNDO DE INVESTIMENTO RENDA FIXA REFERENCIADO DI CREDITO PRIVADO", "D+1",  "1.28", "1187.44", "1519.92"),
+    ("BETA MULTIMERCADO FUNDO DE INVESTIMENTO EM COTAS",                             "D+30", "2.07", "415.10",  "859.26"),
+]
+fundos_rows = [(n,lq,D(p),D(q),m(D(sb))) for n,lq,p,q,sb in fundos]
+mkt_fundos = m(sum(r[4] for r in fundos_rows))
 
 # ---------------- Internacional ----------------
 etf = [
@@ -87,33 +112,35 @@ mkt_cc = m(cc_btg_inv + cc_btg_bank + cc_nubank + cc_intl)
 transito = m(D("318.40"))
 
 # ---------------- Instituições ----------------
-inst_btg_inv  = m(mkt_rv + mkt_rf + mkt_cripto + cc_btg_inv + transito)
+inst_btg_inv  = m(mkt_rv + tot_cdb + tot_ntnbp + tot_ntnb1 + mkt_cripto + cc_btg_inv + transito)
 inst_btg_bank = cc_btg_bank
-inst_nubank   = cc_nubank
+inst_nubank   = m(cc_nubank + tot_lca + tot_rdb + tot_ltn + mkt_fundos)
 total = m(inst_btg_inv + inst_btg_bank + inst_intl + inst_nubank)
 
 # ---------------- Classes onshore ----------------
-cls_pre  = cdb_rows[0][7]
+cls_pre  = m(cdb_rows[0][7] + tot_ltn)
 cls_infl = m(tot_ntnbp + tot_ntnb1)
-cls_pos  = m(cdb_rows[1][7] + cdb_rows[2][7])
+cls_pos  = m(cdb_rows[1][7] + cdb_rows[2][7] + tot_lca + tot_rdb + fundos_rows[0][4])
+cls_mm   = fundos_rows[1][4]
 cls_rv   = m(tot_acoes + tot_aluguel)
 cls_alt  = m(tot_fiis + mkt_cripto)
-tot_classes = m(cls_pre + cls_infl + cls_pos + cls_rv + cls_alt)
+tot_classes = m(cls_pre + cls_infl + cls_pos + cls_mm + cls_rv + cls_alt)
 
 # ================= VERIFICAÇÃO =================
 TOL = D("0.05")
 inst_onshore = m(inst_btg_inv + inst_btg_bank + inst_nubank)
 cc_onshore   = m(cc_btg_inv + cc_btg_bank + cc_nubank)
 checks = [
- ("H1 Σ(mercados) = total", m(mkt_rv+tot_etf+mkt_cc+mkt_cripto+mkt_rf+transito), total),
+ ("H1 Σ(mercados) = total", m(mkt_rv+tot_etf+mkt_cc+mkt_cripto+mkt_rf+mkt_fundos+transito), total),
  ("H2 Σ(instituições) = total", m(inst_btg_inv+inst_btg_bank+inst_intl+inst_nubank), total),
- ("H3 Σ(CDB)+Σ(TD) = Renda Fixa", m(tot_cdb+tot_ntnbp+tot_ntnb1), mkt_rf),
+ ("H3 Σ(CDB,LCA,RDB)+Σ(TD) = Renda Fixa", m(tot_cdb+tot_lca+tot_rdb+tot_ntnbp+tot_ntnb1+tot_ltn), mkt_rf),
  ("H4 ações+FIIs+aluguel = Renda Variável", m(tot_acoes+tot_fiis+tot_aluguel), mkt_rv),
  ("H5 Σ(cripto) = CriptoAtivos", m(sum(r[3] for r in cripto_rows)), mkt_cripto),
  ("H6 Σ(ETF)+CC intl = BTG Internacional", m(tot_etf+cc_intl), inst_intl),
  ("H7 Σ(contas correntes) = Conta Corrente", m(cc_btg_inv+cc_btg_bank+cc_nubank+cc_intl), mkt_cc),
  ("H8 Σ(RF por emissor) = Renda Fixa", m(sum(v for _,v in emis.values())), mkt_rf),
  ("H9 Σ(classes) = inst.onshore − CC onshore − trânsito", tot_classes, m(inst_onshore-cc_onshore-transito)),
+ ("H10 Σ(fundos) = Fundos", m(sum(r[4] for r in fundos_rows)), mkt_fundos),
 ]
 print(f"{'INVARIANTE':52} {'OBTIDO':>14} {'ESPERADO':>14}  ")
 ok=True
@@ -129,16 +156,18 @@ json.dump({
  "total": str(total), "fx": str(FX), "fx_date": FX_DATE, "ref": REF_DATE,
  "mercados": {"Renda Variável": str(mkt_rv), "Internacional": str(tot_etf),
    "Conta Corrente": str(mkt_cc), "CriptoAtivos": str(mkt_cripto),
-   "Renda Fixa": str(mkt_rf), "Valores em Trânsito": str(transito)},
+   "Renda Fixa": str(mkt_rf), "Fundos": str(mkt_fundos), "Valores em Trânsito": str(transito)},
  "instituicoes": {"BTG Investimentos": str(inst_btg_inv), "BTG Banking": str(inst_btg_bank),
    "BTG Internacional Investimentos": str(inst_intl), "Nubank": str(inst_nubank)},
- "classes": {"Pré-fixado": str(cls_pre), "Inflação": str(cls_infl), "Pós-fixado": str(cls_pos),
+ "classes": {"Pré-fixado": str(cls_pre), "Inflação": str(cls_infl), "Pós-fixado": str(cls_pos), "Multimercado": str(cls_mm),
    "Renda Variável": str(cls_rv), "Alternativo": str(cls_alt), "total": str(tot_classes)},
  "acoes": [[t,str(q),str(p),str(v)] for t,q,p,v in acoes], "tot_acoes": str(tot_acoes),
  "fiis": [[t,str(q),str(p),str(v)] for t,q,p,v in fiis], "tot_fiis": str(tot_fiis),
  "aluguel": [[str(c) for c in r] for r in aluguel], "tot_aluguel": str(tot_aluguel),
  "cdb": [[a,b,c,d,str(e),str(f),str(g),str(h)] for a,b,c,d,e,f,g,h in cdb_rows], "tot_cdb": str(tot_cdb),
  "td": [[a,b,c,d,str(e),str(f),str(g)] for a,b,c,d,e,f,g in td_rows],
+ "rf_nubank": [[t,a,b,c,d,str(e),str(f),str(g),str(h)] for t,a,b,c,d,e,f,g,h in rf_nu_rows],
+ "fundos": [[n,lq,str(p),str(q),str(sb)] for n,lq,p,q,sb in fundos_rows],
  "emissores": {k:[v[0],str(v[1])] for k,v in emis.items()},
  "etf": [[a,b,c,str(d),str(e),str(f),str(g),str(h)] for a,b,c,d,e,f,g,h in etf_rows], "tot_etf": str(tot_etf),
  "cripto": [[a,b,str(c),str(d)] for a,b,c,d in cripto_rows],

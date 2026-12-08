@@ -3,27 +3,41 @@ package auvp360
 import (
 	"math"
 	"os"
+	"path/filepath"
 	"testing"
 )
 
 const (
 	fixturePath = "../../../testdata/fixture-sintetica.pdf"
-	// Relatório real: gitignored, existe só na máquina do autor (ADR 0004).
-	// Testes que o usam fazem t.Skip quando ausente e nunca contêm valores
-	// literais dele — só propriedades calculadas na hora.
-	realPath = "../../../testdata/real.pdf"
+	// Relatórios reais, um por carteira (real.pdf, real-mother.pdf…):
+	// gitignored, existem só na máquina do autor (ADR 0004). Testes que os
+	// usam fazem t.Skip quando não há nenhum e nunca contêm valores literais
+	// deles — só propriedades calculadas na hora.
+	realGlob = "../../../testdata/real*.pdf"
 )
 
 func readPDF(t *testing.T, path string) []byte {
 	t.Helper()
 	b, err := os.ReadFile(path)
-	if os.IsNotExist(err) && path == realPath {
-		t.Skip("testdata/real.pdf ausente (gitignored; só na máquina do autor)")
-	}
 	if err != nil {
 		t.Fatal(err)
 	}
 	return b
+}
+
+// forEachRealPDF roda f como subteste para cada relatório real presente.
+func forEachRealPDF(t *testing.T, f func(t *testing.T, pdf []byte)) {
+	t.Helper()
+	paths, err := filepath.Glob(realGlob)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(paths) == 0 {
+		t.Skip("nenhum testdata/real*.pdf (gitignored; só na máquina do autor)")
+	}
+	for _, p := range paths {
+		t.Run(filepath.Base(p), func(t *testing.T) { f(t, readPDF(t, p)) })
+	}
 }
 
 func fixtureFragments(t *testing.T) []Fragment {
@@ -49,10 +63,10 @@ func find(t *testing.T, fs []Fragment, page int, text string) Fragment {
 
 func TestExtractFragmentsCellsOfARow(t *testing.T) {
 	fs := fixtureFragments(t)
-	petr := find(t, fs, 7, "PETR4")
+	petr := find(t, fs, fixtureRVPage, "PETR4")
 	var row []string
 	for _, f := range fs {
-		if f.Page == 7 && math.Abs(f.YTop-petr.YTop) < 0.5 {
+		if f.Page == fixtureRVPage && math.Abs(f.YTop-petr.YTop) < 0.5 {
 			row = append(row, f.Text)
 		}
 	}
@@ -72,8 +86,8 @@ func TestExtractFragmentsCellsOfARow(t *testing.T) {
 
 func TestExtractFragmentsYTopGrowsDownward(t *testing.T) {
 	fs := fixtureFragments(t)
-	title := find(t, fs, 7, "Carteira de Investimentos")
-	petr := find(t, fs, 7, "PETR4")
+	title := find(t, fs, fixtureRVPage, "Carteira de Investimentos")
+	petr := find(t, fs, fixtureRVPage, "PETR4")
 	if !(title.YTop > 0 && title.YTop < petr.YTop && petr.YTop < 842) {
 		t.Errorf("yTop título=%.2f PETR4=%.2f: o título fica acima da tabela, yTop cresce para baixo", title.YTop, petr.YTop)
 	}
@@ -89,7 +103,7 @@ func TestExtractFragmentsRightEdgesUseRealWidths(t *testing.T) {
 		{"Preço", "38,14"},
 		{"Saldo bruto", "11.442,00"},
 	} {
-		l, v := find(t, fs, 7, p.label), find(t, fs, 7, p.value)
+		l, v := find(t, fs, fixtureRVPage, p.label), find(t, fs, fixtureRVPage, p.value)
 		if v.X1 <= v.X0 {
 			t.Errorf("%q: X1=%.2f <= X0=%.2f, largura não calculada", p.value, v.X1, v.X0)
 		}
@@ -114,7 +128,7 @@ func TestExtractFragmentsTwoLineCell(t *testing.T) {
 
 func TestExtractFragmentsBold(t *testing.T) {
 	fs := fixtureFragments(t)
-	if !find(t, fs, 7, "Ações").Bold() || find(t, fs, 7, "PETR4").Bold() {
+	if !find(t, fs, fixtureRVPage, "Ações").Bold() || find(t, fs, fixtureRVPage, "PETR4").Bold() {
 		t.Error("título de seção é negrito, célula de dado não")
 	}
 }
@@ -137,8 +151,10 @@ func TestExtractFragmentsRejectsInvalidPDF(t *testing.T) {
 // DescendantFonts /W. Sem elas, glifos de um mesmo Tj colapsam no mesmo X e
 // aparecem buracos falsos ("Saldo b|ruto"). Verifica que o rótulo sai
 // inteiro e que a coluna de valores alinha à direita com ele.
-func TestExtractFragmentsRealType0Widths(t *testing.T) {
-	fs, err := extractFragments(readPDF(t, realPath))
+func TestExtractFragmentsRealType0Widths(t *testing.T) { forEachRealPDF(t, testRealType0Widths) }
+
+func testRealType0Widths(t *testing.T, pdf []byte) {
+	fs, err := extractFragments(pdf)
 	if err != nil {
 		t.Fatalf("extractFragments(real): %v", err)
 	}

@@ -85,9 +85,10 @@ glifos; não é preciso inferi-los por gap.
 | `Carteira de Investimentos` + subtítulo | carteira |
 
 O subtítulo abaixo de "Carteira de Investimentos" (`Renda Fixa`, `Renda Variável`,
-`CriptoAtivos`, `Internacional`, `Conta Corrente`) define o mercado. Dentro da
-página, títulos em negrito (`CDB`, `Ações`, `Fundos Imobiliários`,
-`TESOURO DIRETO - NTN-B1`, `ETF`, `Aluguel de Ações`) abrem sub-tabelas.
+`CriptoAtivos`, `Internacional`, `Conta Corrente`, `Fundos de Investimento`)
+define o mercado. Dentro da página, títulos em negrito (`CDB`, `LCA`, `RDB`,
+`Ações`, `Fundos Imobiliários`, `TESOURO DIRETO - NTN-B1`, `LTN`, `ETF`,
+`Aluguel de Ações`, `Fundos de Investimento`) abrem sub-tabelas.
 
 Uma seção pode atravessar páginas — o mesmo subtítulo repetido em páginas
 consecutivas é continuação, não uma nova tabela.

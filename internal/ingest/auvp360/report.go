@@ -29,7 +29,8 @@ type Report struct {
 	Stocks       []Equity // Ações
 	REITs        []Equity // Fundos Imobiliários
 	ETFs         []ETF
-	FixedIncome  []FixedIncome // CDB e Tesouro Direto, na ordem do relatório
+	FixedIncome  []FixedIncome // CDB, LCA, RDB e Tesouro Direto, na ordem do relatório
+	Funds        []Fund
 	Crypto       []Crypto
 	Cash         []Cash
 	StockLending []StockLending // Aluguel de Ações: não é posição patrimonial (specs/002)
@@ -37,6 +38,8 @@ type Report struct {
 
 const (
 	KindCDB           = "CDB"
+	KindLCA           = "LCA"
+	KindRDB           = "RDB"
 	KindTesouroDireto = "TESOURO_DIRETO"
 
 	// Mercados: subtítulos das páginas "Carteira de Investimentos".
@@ -45,6 +48,7 @@ const (
 	MarketInternacional = "Internacional"
 	MarketCripto        = "CriptoAtivos"
 	MarketContaCorrente = "Conta Corrente"
+	MarketFundos        = "Fundos de Investimento" // "Fundos" nas páginas de resumo
 
 	SideDoador  = "DOADOR"
 	SideTomador = "TOMADOR"
@@ -75,12 +79,12 @@ type ETF struct {
 	PricedAt    time.Time
 }
 
-// FixedIncome é um título de CDB ou Tesouro Direto. Sem identificador
-// estável no PDF: a chave é derivada (specs/002).
+// FixedIncome é um título de renda fixa bancária (CDB, LCA, RDB) ou do
+// Tesouro. Sem identificador estável no PDF: a chave é derivada (specs/002).
 type FixedIncome struct {
 	Institution string
-	Kind        string // KindCDB ou KindTesouroDireto
-	Series      string // Tesouro: "NTNB-P", do título da tabela; vazio em CDB
+	Kind        string // KindCDB, KindLCA, KindRDB ou KindTesouroDireto
+	Series      string // Tesouro: "NTNB-P", "LTN", do título da tabela; vazio nos bancários
 	Product     string
 	Issuer      string
 	Maturity    time.Time // como veio: vencimento implausível não é corrigido
@@ -89,6 +93,18 @@ type FixedIncome struct {
 	Price       decimal.Decimal
 	NetValue    decimal.Decimal // saldo líquido
 	GrossValue  decimal.Decimal // saldo bruto
+	PricedAt    time.Time
+}
+
+// Fund é uma linha de Fundos de Investimento. Sem CNPJ no PDF: a chave é o
+// nome normalizado (specs/002).
+type Fund struct {
+	Institution string
+	Name        string // como impresso, linhas da célula unidas
+	Liquidity   string // prazo de resgate como impresso: "D+1"
+	Price       decimal.Decimal
+	Quantity    decimal.Decimal // quantidade de cotas
+	GrossValue  decimal.Decimal
 	PricedAt    time.Time
 }
 

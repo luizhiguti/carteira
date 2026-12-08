@@ -73,7 +73,7 @@ type Table struct {
 // detectTables reconstrói as tabelas do corpo de uma seção.
 //
 // Título de tabela: linha em negrito de um único fragmento seguida de um
-// cabeçalho. Linha em negrito de um fragmento que não é seguida de cabeçalho
+// cabeçalho (isHeaderStart). Linha em negrito de um fragmento que não é seguida de cabeçalho
 // é título de instituição, e vale para as tabelas abaixo dela.
 // Cabeçalho: linhas consecutivas e próximas com texto em negrito; rótulos
 // sobrepostos em X formam um só.
@@ -91,7 +91,7 @@ func detectTables(s Section) ([]Table, error) {
 		if !isHeading(l) {
 			return nil, fmt.Errorf("seção %q, página %d: linha fora de tabela: %q", s.Subtitle, l.Page, l.Text())
 		}
-		if i+1 >= len(ls) || !isHeaderLine(ls[i+1]) {
+		if !isHeaderStart(ls, i+1) {
 			inst = l.Text()
 			i++
 			continue
@@ -118,6 +118,26 @@ func hasBold(l Line) bool {
 
 func isHeaderLine(l Line) bool { return len(l.Fragments) >= 2 && hasBold(l) && !isTotal(l) }
 
+// isHeaderStart diz se um cabeçalho começa em ls[i]: numa linha com dois ou
+// mais rótulos, ou num rótulo empilhado que sobe sozinho acima dos demais
+// ("Quantidade de" / "cotas" ao lado de rótulos de uma linha, centrados) e
+// está colado a uma linha assim. Um título fica mais longe do cabeçalho que
+// 1.5 x FontSize, por isso não é confundido com esse rótulo.
+func isHeaderStart(ls []Line, i int) bool {
+	if i >= len(ls) {
+		return false
+	}
+	if isHeaderLine(ls[i]) {
+		return true
+	}
+	return isHeading(ls[i]) && i+1 < len(ls) && isHeaderLine(ls[i+1]) && near(ls[i], ls[i+1])
+}
+
+// near: l vem logo abaixo de prev, na mesma página, a menos de 1.5 x FontSize.
+func near(prev, l Line) bool {
+	return l.Page == prev.Page && l.YTop-prev.YTop <= 1.5*prev.Fragments[0].Size
+}
+
 // headerBand lê o cabeçalho que começa em ls[i]: linhas com negrito, cada uma
 // a menos de 1.5 x FontSize da anterior, na mesma página.
 func headerBand(ls []Line, i int) (cols []Column, next int) {
@@ -129,11 +149,10 @@ func headerBand(ls []Line, i int) (cols []Column, next int) {
 			break
 		}
 		if next > i {
-			prev := ls[next-1]
-			if l.Page != prev.Page || l.YTop-prev.YTop > 1.5*prev.Fragments[0].Size {
+			if !near(ls[next-1], l) {
 				break
 			}
-		} else if !isHeaderLine(l) {
+		} else if !isHeaderStart(ls, i) {
 			break
 		}
 		frags = append(frags, l.Fragments...)
@@ -233,7 +252,7 @@ func readTable(ls []Line, i int, inst string) (Table, int, error) {
 				continue
 			}
 		}
-		if isHeaderLine(l) && l.Page > lastPage {
+		if isHeaderStart(ls, j) && l.Page > lastPage {
 			if again, next := headerBand(ls, j); sameLabels(again, cols) {
 				j = next
 				continue

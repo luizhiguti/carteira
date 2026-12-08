@@ -11,7 +11,7 @@ investimentos internacionais, que não passam pela B3.
 
 1. **`PASSOS.md`** — bootstrap e ordem de execução. Comece aqui.
 2. **`CLAUDE.md`** — regras do repo. O Claude Code lê automaticamente.
-3. **`specs/000-overview/spec.md`** — o produto, o glossário e as nove
+3. **`specs/000-overview/spec.md`** — o produto, o glossário e as dez
    invariantes de reconciliação.
 
 ## Stack

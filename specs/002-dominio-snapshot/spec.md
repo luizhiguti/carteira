@@ -39,8 +39,9 @@ um ativo novo a cada import e o histórico quebra.
 | Ação, FII | `BR:{TICKER}` — `BR:PETR4` |
 | ETF internacional | `US:{TICKER}:{EXCHANGE}` — `US:SPHQ:NYSE ARCA` |
 | Cripto | `CRYPTO:{CODIGO}` — `CRYPTO:XBT` |
-| CDB | `RF:CDB:{slug(emissor)}:{vencimento}:{slug(taxa)}` |
-| Tesouro Direto | `RF:TD:{serie}:{vencimento}` — `RF:TD:NTN-B1:2055-05-15` |
+| CDB, LCA, RDB | `RF:{TIPO}:{slug(emissor)}:{vencimento}:{slug(taxa)}` — `RF:LCA:…` |
+| Tesouro Direto | `RF:TD:{serie}:{vencimento}` — `RF:TD:NTN-B1:2055-05-15`, `RF:TD:LTN:2029-01-01` |
+| Fundo de investimento | `FUNDO:{slug(nome)}` — o PDF não traz CNPJ |
 | Conta corrente | `CC:{slug(instituicao)}` |
 | Aluguel de ações | não vira ativo — ver abaixo |
 
@@ -54,6 +55,19 @@ vencimento e taxas diferentes são possíveis. A taxa entra por segurança.
 **Limitação aceita:** dois CDBs idênticos em emissor, vencimento e taxa colapsam
 numa chave só. É aceitável — economicamente são o mesmo papel, e o PDF não dá
 como distingui-los.
+
+**LCA e RDB** têm o mesmo layout e a mesma regra de chave do CDB; o `TIPO` é o
+título da tabela. A lista é fechada: um título de renda fixa bancária ainda não
+previsto (LCI, por exemplo) faz o import falhar até ser incluído aqui.
+
+**LTN avulsa.** Fora do BTG, o título público pode vir numa tabela intitulada
+só com a série (`LTN`), sem o prefixo `TESOURO DIRETO - `. É o mesmo papel:
+vira Tesouro Direto com série = título, e o mesmo título em duas instituições
+resolve para o mesmo ativo. Só séries conhecidas são aceitas sem prefixo.
+
+**Fundo sem CNPJ.** A chave é o nome como impresso, normalizado. Se o
+administrador renomear o fundo, o histórico quebra em dois ativos — aceitável
+até o PDF trazer um identificador.
 
 ## Aluguel de ações
 
@@ -118,8 +132,8 @@ create table assets (
   asset_key   text not null unique,
   ticker      text,
   name        text not null,
-  market      text not null,   -- RENDA_FIXA, RENDA_VARIAVEL, INTERNACIONAL, CRIPTO, CONTA_CORRENTE, TRANSITO
-  asset_type  text not null,   -- ACAO, FII, ETF, CDB, TESOURO_DIRETO, CRIPTO, CONTA_CORRENTE
+  market      text not null,   -- RENDA_FIXA, RENDA_VARIAVEL, INTERNACIONAL, CRIPTO, CONTA_CORRENTE, FUNDOS, TRANSITO
+  asset_type  text not null,   -- ACAO, FII, ETF, CDB, LCA, RDB, TESOURO_DIRETO, FUNDO, CRIPTO, CONTA_CORRENTE
   currency    text not null default 'BRL',
   exchange    text,
   issuer      text,
@@ -216,7 +230,7 @@ create table import_warnings (
   quebra evita três joins em toda query. Manter consistente por trigger ou por
   disciplina no repositório — nunca deixar o chamador escolher.
 - `sources` como tabela em vez de enum: um SaaS terá um parser por corretora, e
-  as invariantes de reconciliação pertencem à fonte. As nove invariantes atuais
+  as invariantes de reconciliação pertencem à fonte. As dez invariantes atuais
   são do `AUVP_360`, não do domínio.
 - `is_offshore` na instituição resolve o corte onshore/offshore das invariantes
   H9 e S1.

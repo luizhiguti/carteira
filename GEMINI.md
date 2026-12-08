@@ -131,5 +131,5 @@ O repositório suporta nativamente tanto **PowerShell** quanto **Bash / Git Bash
 
 - `sdd-workflow`: Checklist e governança para condução rigorosa de cada fase (Spec $\rightarrow$ Plan $\rightarrow$ Tasks $\rightarrow$ ADR).
 - `fintech-ux`: Diretrizes de UI/UX financeiro (números tabulares, formatação pt-BR, paletas de rentabilidade, zero-states).
-- `pdf-reconciler`: Procedimentos de extração de coordenadas de PDF e validação matemática de invariantes $H1-H9$.
+- `pdf-reconciler`: Procedimentos de extração de coordenadas de PDF e validação matemática de invariantes $H1-H10$.
 - `financial-integrity`: Linter mental e checklist de auditoria (zero float, isolamento multi-tenant, pureza contábil).

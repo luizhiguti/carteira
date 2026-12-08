@@ -95,3 +95,64 @@ func TestApplySchemaStockLendingSide(t *testing.T) {
 		t.Errorf("erro = %v, quer posição inválida (só Doador ou Tomador)", err)
 	}
 }
+
+var fixedIncomeTestLabels = []string{"Produto Emissor", "Vencimento", "Taxa de aplicação", "Quantidade", "Preço",
+	"Saldo líquido", "Saldo bruto", "Atualização"}
+
+func fixedIncomeRow(product string) []string {
+	return []string{product, "01/01/29", "12,35% a.a.", "3,40", "742,1180", "2.480,15", "2.523,20", "12/03/26"}
+}
+
+// Renda fixa bancária: lista fechada (specs/002). LCA e RDB entram com o tipo
+// do título da tabela; um título não previsto falha o import.
+func TestApplySchemaBankFixedIncomeClosedList(t *testing.T) {
+	for title, kind := range map[string]string{"CDB": KindCDB, "LCA": KindLCA, "RDB": KindRDB} {
+		r := &Report{}
+		tb := tableOf(title, fixedIncomeTestLabels, fixedIncomeRow(title))
+		tb.Rows[0].Cells[0].Lines = append(tb.Rows[0].Cells[0].Lines, Fragment{Text: "BANCO X S.A.", Size: 5.25})
+		if err := applySchema(r, "Renda Fixa", tb); err != nil {
+			t.Fatalf("%s: %v", title, err)
+		}
+		if g := r.FixedIncome[0]; g.Kind != kind || g.Series != "" || g.Issuer != "BANCO X S.A." {
+			t.Errorf("%s: %+v", title, g)
+		}
+	}
+	err := applySchema(&Report{}, "Renda Fixa", tableOf("LCI", fixedIncomeTestLabels))
+	if err == nil || !strings.Contains(err.Error(), `"LCI"`) {
+		t.Errorf("erro = %v, quer LCI não suportada", err)
+	}
+}
+
+// Título público fora do BTG vem com a série nua no título. Só séries
+// conhecidas: uma desconhecida falha em vez de virar Tesouro por engano.
+func TestApplySchemaBareTesouroSeries(t *testing.T) {
+	r := &Report{}
+	tb := tableOf("LTN", fixedIncomeTestLabels, fixedIncomeRow("LTN"))
+	tb.Rows[0].Cells[0].Lines = append(tb.Rows[0].Cells[0].Lines, Fragment{Text: "BACEN", Size: 5.25})
+	if err := applySchema(r, "Renda Fixa", tb); err != nil {
+		t.Fatal(err)
+	}
+	if g := r.FixedIncome[0]; g.Kind != KindTesouroDireto || g.Series != "LTN" {
+		t.Errorf("LTN = %+v", g)
+	}
+	if err := applySchema(&Report{}, "Renda Fixa", tableOf("NTN-F", fixedIncomeTestLabels)); err == nil {
+		t.Error("série nua desconhecida aceita")
+	}
+}
+
+func TestApplySchemaFunds(t *testing.T) {
+	lbls := []string{"Produto", "Liquidez", "Preço", "Quantidade de cotas", "Saldo bruto", "Atualização"}
+	r := &Report{}
+	tb := tableOf("Fundos de Investimento", lbls, []string{"ALFA FUNDO", "D+1", "1,28", "1.187,44", "1.519,92", "12/03/26"})
+	if err := applySchema(r, "Fundos de Investimento", tb); err != nil {
+		t.Fatal(err)
+	}
+	if len(r.Funds) != 1 || r.Funds[0].Name != "ALFA FUNDO" || r.Funds[0].Liquidity != "D+1" ||
+		r.Funds[0].GrossValue.String() != "1519.92" {
+		t.Errorf("Funds = %+v", r.Funds)
+	}
+	bad := tableOf("Fundos de Investimento", lbls, []string{"ALFA FUNDO", "", "1,28", "1.187,44", "1.519,92", "12/03/26"})
+	if err := applySchema(&Report{}, "Fundos de Investimento", bad); err == nil || !strings.Contains(err.Error(), "liquidez") {
+		t.Errorf("erro = %v, quer liquidez vazia rejeitada", err)
+	}
+}

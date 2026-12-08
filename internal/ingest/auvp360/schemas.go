@@ -26,6 +26,22 @@ var (
 
 const tesouroPrefix = "TESOURO DIRETO - "
 
+// bankFixedIncome são os títulos de renda fixa bancária com o layout do CDB.
+// Lista fechada (specs/002): um título novo (LCI…) falha o import até entrar
+// aqui e no spec.
+var bankFixedIncome = map[string]string{"CDB": KindCDB, "LCA": KindLCA, "RDB": KindRDB}
+
+// bareTesouroSeries são as séries do Tesouro que outras instituições imprimem
+// no título sem tesouroPrefix ("LTN"). Só as já vistas num relatório real.
+var bareTesouroSeries = []string{"LTN"}
+
+func tesouroSeries(title string) (string, bool) {
+	if s, ok := strings.CutPrefix(title, tesouroPrefix); ok {
+		return s, true
+	}
+	return title, slices.Contains(bareTesouroSeries, title)
+}
+
 func titleIs(t string) func(string) bool { return func(s string) bool { return s == t } }
 
 var equityLabels = []string{"Ação", "Quantidade", "Preço", "Saldo bruto", "Atualização"}
@@ -55,11 +71,31 @@ var schemas = []tableSchema{
 				PricedAt: c.date(6),
 			})
 		}},
-	{name: "CDB", matches: titleIs("CDB"), labels: fixedIncomeLabels,
-		row: func(r *Report, c *rowCtx) { r.FixedIncome = append(r.FixedIncome, c.fixedIncome(KindCDB, "")) }},
-	{name: "Tesouro Direto", matches: func(t string) bool { return strings.HasPrefix(t, tesouroPrefix) }, labels: fixedIncomeLabels,
+	{name: "Renda fixa bancária", labels: fixedIncomeLabels,
+		matches: func(t string) bool { _, ok := bankFixedIncome[t]; return ok },
 		row: func(r *Report, c *rowCtx) {
-			r.FixedIncome = append(r.FixedIncome, c.fixedIncome(KindTesouroDireto, strings.TrimPrefix(c.table.Title, tesouroPrefix)))
+			r.FixedIncome = append(r.FixedIncome, c.fixedIncome(bankFixedIncome[c.table.Title], ""))
+		}},
+	{name: "Tesouro Direto", labels: fixedIncomeLabels,
+		matches: func(t string) bool { _, ok := tesouroSeries(t); return ok },
+		row: func(r *Report, c *rowCtx) {
+			series, _ := tesouroSeries(c.table.Title)
+			r.FixedIncome = append(r.FixedIncome, c.fixedIncome(KindTesouroDireto, series))
+		}},
+	{name: "Fundos de Investimento", matches: titleIs("Fundos de Investimento"),
+		labels: []string{"Produto", "Liquidez", "Preço", "Quantidade de cotas", "Saldo bruto", "Atualização"},
+		row: func(r *Report, c *rowCtx) {
+			name, liq := c.cell(0).Text(), c.cell(1).Text()
+			if name == "" {
+				c.fail(0, fmt.Errorf("fundo sem nome"))
+			}
+			if liq == "" {
+				c.fail(1, fmt.Errorf("liquidez vazia"))
+			}
+			r.Funds = append(r.Funds, Fund{
+				Institution: c.table.Institution, Name: name, Liquidity: liq,
+				Price: c.dec(2), Quantity: c.dec(3), GrossValue: c.dec(4), PricedAt: c.date(5),
+			})
 		}},
 	{name: "CriptoAtivos", matches: titleIs("CriptoAtivos"),
 		labels: []string{"Produto", "Quantidade disponível", "Valor investido", "Saldo bruto"},

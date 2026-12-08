@@ -108,7 +108,7 @@ E += head("Renda Fixa Onshore", "Alocação por Emissor", False)
 E += [tbl(["Emissor","Quantidade de Ativos","Valor bruto"],
           [[k,str(v[0]),br(v[1])] for k,v in d["emissores"].items()],
           ["LEFT","CENTER","RIGHT"], [250,110,110],
-          ["Total","3",br(d["mercados"]["Renda Fixa"])]), PageBreak()]
+          ["Total",str(sum(v[0] for v in d["emissores"].values())),br(d["mercados"]["Renda Fixa"])]), PageBreak()]
 
 # ---------- internacional ----------
 E += head("Carteira de Investimentos", "Internacional")
@@ -157,6 +157,34 @@ for p,e,v,tx,q,pr,s in d["td"]:
                 br(q), br(pr, 4), br(s), br(s), RF_DATA]],
               RF_ALIGN, RF_W, ["Total","","","","",br(s),br(s),""])]
 E += [PageBreak()]
+
+def taxa_cell(tx):
+    # "92,00% do CDI" quebra em "92,00% do" / "CDI", como no real.
+    if " do " in tx:
+        a, b = tx.split(" do ")
+        return Paragraph(f"{a} do<br/>{b}", TAXA)
+    return tx
+
+# Renda fixa em outra instituição: nova página com o mesmo título e subtítulo
+# (continuação da seção) e o rótulo da instituição, como no real. LCA e RDB
+# têm o layout do CDB; o título público vem com a série nua ("LTN").
+E += head("Carteira de Investimentos", "Renda Fixa")
+E += [Paragraph("Nubank", INST)]
+for t,p,e,v,tx,q,pr,sl,sb in d["rf_nubank"]:
+    E += [Paragraph(t, SEC),
+          tbl(RF_HEAD, [[rf_produto(p, e), v, taxa_cell(tx), br(q), br(pr, 4), br(sl), br(sb), RF_DATA]],
+              RF_ALIGN, RF_W, ["Total","","","","",br(sl),br(sb),""])]
+E += [PageBreak()]
+
+# ---------- fundos de investimento ----------
+# Mercado "Fundos" no resumo; aqui o subtítulo é "Fundos de Investimento".
+# Nome do fundo quebra em várias linhas na mesma fonte; sem CNPJ.
+E += head("Carteira de Investimentos", "Fundos de Investimento")
+E += [Paragraph("Nubank", INST), Paragraph("Fundos de Investimento", SEC),
+      tbl(["Produto","Liquidez","Preço","Quantidade de<br/>cotas","Saldo bruto","Atualização"],
+          [[Paragraph(n, BODY), lq, br(p), br(q), br(sb), RF_DATA] for n,lq,p,q,sb in d["fundos"]],
+          ["LEFT","CENTER","RIGHT","CENTER","RIGHT","CENTER"], [170,50,50,70,70,60],
+          ["Total","","","",br(d["mercados"]["Fundos"]),""]), PageBreak()]
 
 # ---------- renda variável ----------
 E += head("Carteira de Investimentos", "Renda Variável")

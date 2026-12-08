@@ -2,7 +2,7 @@
 name: pdf-reconciler
 description: >-
   Use this skill when implementing, debugging, or testing PDF spatial extraction,
-  table reconstruction, and financial reconciliation invariants (H1-H9).
+  table reconstruction, and financial reconciliation invariants (H1-H10).
 ---
 
 # PDF Spatial Extraction & Reconciliation Runbook
@@ -48,13 +48,14 @@ Tolerância máxima permitida para absorver arredondamentos: **R$ 0,05**.
 | :--- | :--- | :--- |
 | **H1** | $\Sigma(\text{mercados}) = \text{Total Patrimônio}$ | Soma de todos os mercados bate com o patrimônio consolidado da capa. |
 | **H2** | $\Sigma(\text{instituições}) = \text{Total Patrimônio}$ | Soma das custódias por instituição bate com o patrimônio consolidado. |
-| **H3** | $\Sigma(\text{CDB}) + \Sigma(\text{Tesouro Direto}) = \text{Mercado Renda Fixa}$ | Soma dos ativos de renda fixa bate com o total do mercado. |
+| **H3** | $\Sigma(\text{CDB, LCA, RDB}) + \Sigma(\text{Tesouro Direto}) = \text{Mercado Renda Fixa}$ | Soma dos ativos de renda fixa bate com o total do mercado. |
 | **H4** | $\Sigma(\text{ações}) + \Sigma(\text{FIIs}) + \text{Aluguel Líquido} = \text{Mercado RV}$ | Soma de renda variável onshore fecha com o mercado. |
 | **H5** | $\Sigma(\text{cripto}) = \text{Mercado CriptoAtivos}$ | Total de criptoativos bate com o mercado. |
 | **H6** | $\Sigma(\text{ETFs Internacionais}) + \text{CC Internacional} = \text{BTG Internacional}$ | Ativos internacionais e saldo em USD batem com a instituição offshore. |
 | **H7** | $\Sigma(\text{contas correntes}) = \text{Mercado Conta Corrente}$ | Saldo de todas as contas correntes fecha com o total do mercado. |
 | **H8** | $\Sigma(\text{RF por emissor}) = \text{Mercado Renda Fixa}$ | Visão por emissor bate com total de renda fixa. |
 | **H9** | $\Sigma(\text{Classes Onshore}) = \Sigma(\text{Instituições Onshore}) - \text{CC} - \text{Trânsito}$ | Conciliação entre classes de investimento e custódias onshore líquidas. |
+| **H10** | $\Sigma(\text{fundos}) = \text{Mercado Fundos}$ | Total dos fundos de investimento bate com o mercado ("Fundos" no resumo). |
 
 ### Invariantes Soft (Apenas emitem log de warning, não impedem import)
 

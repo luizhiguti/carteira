@@ -167,15 +167,21 @@ repositório corresponde a carteira real (ver ADR 0004).
 
 | # | Invariante | Verificado na fixture sintética |
 |---|---|---|
-| H1 | Σ(mercados) = total do patrimônio | 222.009,84 |
-| H2 | Σ(instituições) = total do patrimônio | 222.009,84 |
-| H3 | Σ(CDB) + Σ(Tesouro Direto) = mercado Renda Fixa | 2.557,45 + 3.740,64 + 5.749,22 = 12.047,31 |
+| H1 | Σ(mercados) = total do patrimônio | 229.706,05 |
+| H2 | Σ(instituições) = total do patrimônio | 229.706,05 |
+| H3 | Σ(CDB, LCA, RDB) + Σ(Tesouro Direto) = mercado Renda Fixa | 2.557,45 + 2.087,02 + 706,81 + 3.740,64 + 5.749,22 + 2.523,20 = 17.364,34 |
 | H4 | Σ(ações) + Σ(FIIs) + Σ(aluguel.resultado_líquido) = mercado Renda Variável | 71.532,00 + 49.449,00 + 0,11 = 120.981,11 |
 | H5 | Σ(cripto) = mercado CriptoAtivos | 16.331,74 |
 | H6 | Σ(ETFs internacionais) + CC internacional = instituição BTG Internacional | 63.730,94 + 6,31 = 63.737,25 |
 | H7 | Σ(contas correntes) = mercado Conta Corrente | 8.412,66 + 47,29 + 134,08 + 6,31 = 8.600,34 |
-| H8 | Σ(renda fixa por emissor) = mercado Renda Fixa | 9.489,86 + 2.418,77 + 138,68 = 12.047,31 |
-| H9 | Σ(classes onshore) = Σ(instituições onshore) − CC onshore − valores em trânsito | 158.278,90 − 8.594,03 − 318,40 = 149.360,16 |
+| H8 | Σ(renda fixa por emissor) = mercado Renda Fixa | 12.013,06 + 2.418,77 + 138,68 + 2.087,02 + 706,81 = 17.364,34 |
+| H9 | Σ(classes onshore) = Σ(instituições onshore) − CC onshore − valores em trânsito | 165.968,80 − 8.594,03 − 318,40 = 157.056,37 |
+| H10 | Σ(fundos de investimento) = mercado Fundos | 1.519,92 + 859,26 = 2.379,18 |
+
+H3 cobre a renda fixa bancária (lista fechada em `specs/002`) e o Tesouro,
+inclusive a série impressa sem o prefixo `TESOURO DIRETO - ` (`LTN`). O mercado
+aparece como `Fundos` nas páginas de resumo e como `Fundos de Investimento` no
+subtítulo da carteira: são o mesmo.
 
 ### Soft — geram warning, não bloqueiam
 

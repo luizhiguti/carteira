@@ -10,7 +10,7 @@ import (
 // Parse lê os bytes de um PDF Visão 360° e devolve o relatório tipado.
 //
 // Pipeline (plan.md): fragmentos -> linhas -> seções -> tabelas -> schemas.
-// Ainda sem reconciliação: as invariantes H1–H9 entram no bloco seguinte.
+// Ainda sem reconciliação: as invariantes H1–H10 entram no bloco seguinte.
 func Parse(pdf []byte) (*Report, error) {
 	fs, err := extractFragments(pdf)
 	if err != nil {
