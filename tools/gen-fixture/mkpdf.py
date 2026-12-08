@@ -170,11 +170,15 @@ E += [Paragraph("BTG Investimentos", INST), Paragraph("Ações", SEC),
           ["LEFT","RIGHT","RIGHT","RIGHT","CENTER"], [110,90,80,100,90],
           ["Total","","",br(d["tot_fiis"]),""]),
       Paragraph("Aluguel de Ações", SEC),
-      tbl(["Ação","Quantidade","Posição","Data da<br/>operação","Data de<br/>vencimento","Taxa ano %","Valor<br/>contratado","Resultado<br/>líquido"],
-          [[t, br(q), "Doador", "10/03/26", "12/04/26", br(tx)+"%", vc, br(rl)] for t,q,tx,vr,vc,rl in d["aluguel"]],
-          ["LEFT","RIGHT","CENTER","CENTER","CENTER","RIGHT","RIGHT","RIGHT"],
-          [50,52,48,55,58,52,75,60],
-          ["Total","","","","","","",br(d["tot_aluguel"])]), PageBreak()]
+      # Layout do real: 10 colunas, quantidade/posição/datas/taxa centralizadas,
+      # valores à direita; o Total só traz o resultado líquido.
+      tbl(["Ação","Quantidade","Posição","Data da<br/>operação","Data de<br/>vencimento","Taxa ano %",
+           "Valor de<br/>referência","Valor de<br/>repasse","Valor<br/>contratado","Resultado<br/>líquido"],
+          [[t, br(q), pos, dop, dv, br(tx)+"%", br(ref), br(rep), br(vc), br(rl)]
+           for t,q,pos,dop,dv,tx,ref,rep,vc,rl in d["aluguel"]],
+          ["LEFT","CENTER","CENTER","CENTER","CENTER","CENTER","RIGHT","RIGHT","RIGHT","RIGHT"],
+          [38,50,40,46,58,48,50,46,52,56],
+          ["Total"] + [""]*8 + [br(d["tot_aluguel"])]), PageBreak()]
 
 # ---------- cripto + CC ----------
 E += head("Carteira de Investimentos", "CriptoAtivos")

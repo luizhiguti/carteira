@@ -25,11 +25,17 @@ fiis = [(t, D(q), D(p), m(D(q)*D(p))) for t,q,p in fiis]
 tot_fiis = m(sum(r[3] for r in fiis))
 
 # ---------------- Aluguel de Ações ----------------
+# As 10 colunas de specs/001, na ordem impressa: ação, quantidade, posição,
+# data da operação, data de vencimento, taxa ano %, valor de referência,
+# valor de repasse, valor contratado (= quantidade x referência), resultado
+# líquido. Só o resultado líquido entra no total de Renda Variável (H4).
 aluguel = [
-    ("PETR4", 300, "0.05", "38.14", "11.442,00", "0.04"),
-    ("ITSA4", 800, "0.03", "10.55", "8.440,00",  "0.07"),
+    ("PETR4", 300, "Doador", "10/03/26", "12/04/26", "0.05", "38.14", "0.05", "0.04"),
+    ("ITSA4", 800, "Doador", "10/03/26", "12/04/26", "0.03", "10.55", "0.08", "0.07"),
 ]
-tot_aluguel = m(sum(D(r[5]) for r in aluguel))
+aluguel = [(t, D(q), pos, dop, dv, D(tx), m(D(ref)), m(D(rep)), m(D(q)*D(ref)), m(D(rl)))
+           for t, q, pos, dop, dv, tx, ref, rep, rl in aluguel]
+tot_aluguel = m(sum(r[9] for r in aluguel))
 
 mkt_rv = m(tot_acoes + tot_fiis + tot_aluguel)
 
@@ -130,7 +136,7 @@ json.dump({
    "Renda Variável": str(cls_rv), "Alternativo": str(cls_alt), "total": str(tot_classes)},
  "acoes": [[t,str(q),str(p),str(v)] for t,q,p,v in acoes], "tot_acoes": str(tot_acoes),
  "fiis": [[t,str(q),str(p),str(v)] for t,q,p,v in fiis], "tot_fiis": str(tot_fiis),
- "aluguel": aluguel, "tot_aluguel": str(tot_aluguel),
+ "aluguel": [[str(c) for c in r] for r in aluguel], "tot_aluguel": str(tot_aluguel),
  "cdb": [[a,b,c,d,str(e),str(f),str(g),str(h)] for a,b,c,d,e,f,g,h in cdb_rows], "tot_cdb": str(tot_cdb),
  "td": [[a,b,c,d,str(e),str(f),str(g)] for a,b,c,d,e,f,g in td_rows],
  "emissores": {k:[v[0],str(v[1])] for k,v in emis.items()},
