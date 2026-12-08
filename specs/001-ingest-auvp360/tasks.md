@@ -2,12 +2,13 @@
 
 ## Fase 0 — Spike (bloqueia todo o resto)
 
-- [ ] `go mod init`, adicionar `ledongthuc/pdf` e `shopspring/decimal`
-- [ ] `cmd/spike/main.go`: imprimir todos os `Text` fragments com X/Y/FontSize
-- [ ] Confirmar se números vêm inteiros ou fragmentados
-- [ ] Reconstruir a tabela de Ações (16 linhas × 5 colunas) e imprimir
-- [ ] Reconstruir a tabela de ETF (célula multi-linha com ticker/exchange)
-- [ ] **Decisão:** seguir em Go ou ativar plano B (pdfplumber). Registrar ADR.
+- [x] `go mod init`, adicionar `ledongthuc/pdf` e `shopspring/decimal`
+- [x] `cmd/spike/main.go`: imprimir todos os `Text` fragments com X/Y/FontSize
+- [x] Confirmar se números vêm inteiros ou fragmentados
+- [x] Reconstruir a tabela de Ações (16 linhas × 5 colunas) e imprimir
+- [x] Reconstruir a tabela de ETF (célula multi-linha com ticker/exchange)
+- [x] **Decisão:** seguir em Go ou ativar plano B (pdfplumber). Registrar ADR.
+      → Go. Ver `docs/adr/0005-extracao-de-pdf.md`.
 
 ## Extração
 

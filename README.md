@@ -22,5 +22,6 @@ são contrato, não sugestão.
 
 ## Estado
 
-Fase 0 — spike de extração de PDF. Nenhum código de produção escrito
-antes desse portão. Ver `PASSOS.md`, Etapa 3.
+Fase 0 concluída: a extração em Go passou o portão nos dois PDFs
+(`docs/adr/0005-extracao-de-pdf.md`). Próximo: Etapa 4 de `PASSOS.md`, o
+parser de verdade em `internal/ingest/auvp360`.
