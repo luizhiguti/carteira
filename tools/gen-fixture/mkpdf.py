@@ -22,7 +22,8 @@ def br(v, casas=2):
     s = f"{q:,.{casas}f}"
     return s.replace(",", "@").replace(".", ",").replace("@", ".")
 
-H1 = ParagraphStyle("H1", fontName="Helvetica", fontSize=19, textColor=NAVY, spaceAfter=2)
+# leading explícito: o padrão (12) é menor que a fonte e sobrepunha título e subtítulo
+H1 = ParagraphStyle("H1", fontName="Helvetica", fontSize=19, leading=23, textColor=NAVY, spaceAfter=2)
 SUB = ParagraphStyle("SUB", fontName="Helvetica", fontSize=9.5, textColor=GREY, spaceAfter=8)
 UPD = ParagraphStyle("UPD", fontName="Helvetica-Bold", fontSize=7.5, textColor=NAVY, spaceAfter=10)
 INST = ParagraphStyle("INST", fontName="Helvetica-Bold", fontSize=10, textColor=NAVY, spaceBefore=8, spaceAfter=5)
