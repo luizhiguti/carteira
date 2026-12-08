@@ -15,8 +15,8 @@
 - [ ] `fragments.go` — extração + normalização do eixo Y
 - [ ] `lines.go` — agrupamento por Y, ordenação por X, inserção de espaços
 - [ ] Teste: linha de cabeçalho de Ações reconstruída corretamente
-- [ ] `numbers.go` — decimal pt-BR, datas curtas e longas, taxas
-- [ ] Fuzz test no parser de decimal
+- [x] `numbers.go` — decimal pt-BR, datas curtas e longas, taxas
+- [x] Fuzz test no parser de decimal
 - [ ] `sections.go` — âncoras textuais, continuação entre páginas
 - [ ] `tables.go` — detecção de cabeçalho e limites de coluna
 - [ ] Heurística de célula multi-linha por FontSize
