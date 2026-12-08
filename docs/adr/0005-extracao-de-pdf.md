@@ -124,9 +124,11 @@ Negativas e riscos para a Etapa 4:
 ## Divergências encontradas
 
 Registradas aqui; os specs não foram alterados junto com este ADR. Depois:
-o item 1 e os cabeçalhos com `<br/>` do item 5 foram corrigidos no gerador da
-fixture, e os itens 2 a 4 em `specs/001-ingest-auvp360/{spec,plan}.md`. O resto
-do item 5 continua em aberto.
+o item 1 e, do item 5, os cabeçalhos com `<br/>` e o layout de CDB e Tesouro
+(coluna Atualização, cabeçalho e células multi-linha como no real) foram
+corrigidos no gerador da fixture; os itens 2 a 4, em
+`specs/001-ingest-auvp360/{spec,plan}.md`. Continua em aberto: Aluguel de Ações
+com 8 das 10 colunas, e alinhamentos de Ações/ETF diferentes do real.
 
 1. **Fixture com números fora de pt-BR.** `mkpdf.py` imprime Quantidade do ETF
    (`18.40`) e Preço de CDB e Tesouro (`2418.7715`) sem formatação pt-BR. A

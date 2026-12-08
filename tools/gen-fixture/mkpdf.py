@@ -124,20 +124,37 @@ E += [Paragraph("BTG Internacional Investimentos", INST),
           ["Total","","","","",br(d["tot_etf"]),""]), PageBreak()]
 
 # ---------- renda fixa detalhe ----------
+# Layout copiado do relatório real (ver specs/001-ingest-auvp360/spec.md):
+# 9 colunas lógicas, Produto em negrito sobre Emissor regular no cabeçalho,
+# primeira coluna estreita (Produto e Emissor do Tesouro quebram em duas
+# linhas), taxa do Tesouro em duas linhas, Atualização = data de referência
+# (renda fixa vem D0) centralizada.
+RF_HEAD = ["Produto<br/><font name=Helvetica>Emissor</font>", "Vencimento", "Taxa de<br/>aplicação",
+           "Quantidade", "Preço", "Saldo líquido", "Saldo bruto", "Atualização"]
+RF_ALIGN = ["LEFT","CENTER","CENTER","RIGHT","RIGHT","RIGHT","RIGHT","CENTER"]
+RF_W = [85,50,52,50,54,58,56,52]
+TAXA = ParagraphStyle("TAXA", parent=BODY, alignment=TA_CENTER)
+RF_DATA = "12/03/26"
+
+def rf_produto(p, e):
+    # Emissor em 5.25pt, como no real: é o que faz o do Tesouro quebrar em
+    # duas linhas e o de CDB caber em uma.
+    return Paragraph(f"{p}<br/><font size=5.25>{e}</font>", BODY)
+
 E += head("Carteira de Investimentos", "Renda Fixa")
 E += [Paragraph("BTG Investimentos", INST), Paragraph("CDB", SEC),
-      tbl(["Produto<br/>Emissor","Vencimento","Taxa de<br/>aplicação","Quantidade","Preço","Saldo líquido","Saldo bruto"],
-          [[Paragraph(f"{p}<br/><font size=6>{e}</font>", BODY), v, tx, br(q), br(pr, 4), br(sl), br(sb)]
+      tbl(RF_HEAD,
+          [[rf_produto(p, e), v, tx, br(q), br(pr, 4), br(sl), br(sb), RF_DATA]
            for p,e,v,tx,q,pr,sl,sb in d["cdb"]],
-          ["LEFT","CENTER","CENTER","RIGHT","RIGHT","RIGHT","RIGHT"],
-          [120,55,58,52,60,60,60],
-          ["Total","","","","",br(sum(D(r[6]) for r in d["cdb"])),br(d["tot_cdb"])])]
+          RF_ALIGN, RF_W,
+          ["Total","","","","",br(sum(D(r[6]) for r in d["cdb"])),br(d["tot_cdb"]),""])]
 for p,e,v,tx,q,pr,s in d["td"]:
+    indexador, taxa = tx.split(" + ")          # "IPCA + 6,21%" -> duas linhas
     E += [Paragraph(p, SEC),
-          tbl(["Produto<br/>Emissor","Vencimento","Taxa de<br/>aplicação","Quantidade","Preço","Saldo líquido","Saldo bruto"],
-              [[Paragraph(f"{p}<br/><font size=6>{e}</font>", BODY), v, tx, br(q), br(pr, 4), br(s), br(s)]],
-              ["LEFT","CENTER","CENTER","RIGHT","RIGHT","RIGHT","RIGHT"],
-              [120,55,58,52,60,60,60], ["Total","","","","",br(s),br(s)])]
+          tbl(RF_HEAD,
+              [[rf_produto(p, e), v, Paragraph(f"{indexador} +<br/>{taxa}", TAXA),
+                br(q), br(pr, 4), br(s), br(s), RF_DATA]],
+              RF_ALIGN, RF_W, ["Total","","","","",br(s),br(s),""])]
 E += [PageBreak()]
 
 # ---------- renda variável ----------
