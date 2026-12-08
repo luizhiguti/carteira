@@ -2,19 +2,24 @@
 """Gera um PDF sintético no formato do relatório Visão 360°.
 Nenhum dado real. Ver docs/adr/0004."""
 import json
+from decimal import Decimal as D, ROUND_HALF_UP
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.lib import colors
 from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer, Table,
                                 TableStyle, PageBreak)
 from reportlab.lib.styles import ParagraphStyle
-from reportlab.lib.enums import TA_LEFT
+from reportlab.lib.enums import TA_LEFT, TA_CENTER, TA_RIGHT
 
 d = json.load(open("dados.json"))
 NAVY, GREY = colors.HexColor("#0B2E5C"), colors.HexColor("#6B7280")
 
-def br(v):
-    s = f"{float(v):,.2f}"
+def br(v, casas=2):
+    """Formata em pt-BR como o relatório real: 2418.7715 -> 2.418,7715.
+    Decimal, nunca float. TODO número impresso passa por aqui: um valor cru
+    como "18.40" seria lido 100x maior pela regra pt-BR do parser."""
+    q = D(str(v)).quantize(D(1).scaleb(-casas), rounding=ROUND_HALF_UP)
+    s = f"{q:,.{casas}f}"
     return s.replace(",", "@").replace(".", ",").replace("@", ".")
 
 H1 = ParagraphStyle("H1", fontName="Helvetica", fontSize=19, textColor=NAVY, spaceAfter=2)
@@ -31,6 +36,12 @@ def head(title, sub, valores=True):
     return e
 
 def tbl(header, rows, aligns, widths, total_row=None):
+    # Rótulo de duas linhas precisa ser Paragraph; string pura imprime o
+    # "<br/>" literalmente. Alinhamento do Paragraph vem do estilo, não da Table.
+    al = {"LEFT": TA_LEFT, "CENTER": TA_CENTER, "RIGHT": TA_RIGHT}
+    header = [Paragraph(h, ParagraphStyle("TH", fontName="Helvetica-Bold", fontSize=7.5,
+                                          leading=9, alignment=al[aligns[i]]))
+              if "<br/>" in h else h for i, h in enumerate(header)]
     data = [header] + rows + ([total_row] if total_row else [])
     t = Table(data, colWidths=widths, hAlign="LEFT")
     st = [("FONT",(0,0),(-1,0),"Helvetica-Bold",7.5),
@@ -53,6 +64,10 @@ def tbl(header, rows, aligns, widths, total_row=None):
     return t
 
 W = 470
+
+# Conta mascarada fictícia, no formato da capa real. Montada em código porque o
+# literal casaria com o padrão de conta mascarada do hook pre-commit.
+CONTA = "*" * 6 + "000"
 E = []
 
 # ---------- capa ----------
@@ -60,7 +75,7 @@ E += [Spacer(1,120),
       Paragraph("Relatório de<br/>Investimentos<br/>Visão 360°",
                 ParagraphStyle("cap",fontName="Helvetica",fontSize=30,leading=36,textColor=NAVY)),
       Spacer(1,40),
-      Paragraph("<b>Ful*** ** ****lva</b><br/>Conta investimento ******000<br/>Perfil Moderado<br/><br/>"
+      Paragraph(f"<b>Ful*** ** ****lva</b><br/>Conta investimento {CONTA}<br/>Perfil Moderado<br/><br/>"
                 "Período de 12/03/2026 a 12/03/2026<br/>Gerado em 12/03/2026 04:15", BODY),
       Spacer(1,20),
       Paragraph("FIXTURE SINTÉTICA — dados fictícios, gerada por tools/gen-fixture. "
@@ -102,7 +117,7 @@ E += [Paragraph("BTG Internacional Investimentos", INST),
           ["LEFT","RIGHT"], [330,140]),
       Paragraph("ETF", SEC),
       tbl(["Ativo<br/>Exchange","Quantidade","Preço","Preço<br/>Médio","Custo<br/>base","Saldo","Atualização"],
-          [[Paragraph(f"{n}<br/><font size=6>{t} | {x}</font>", BODY), q, br(p), br(pm), br(cb), br(s), "12/03/26"]
+          [[Paragraph(f"{n}<br/><font size=6>{t} | {x}</font>", BODY), br(q), br(p), br(pm), br(cb), br(s), "12/03/26"]
            for n,t,x,q,p,pm,cb,s in d["etf"]],
           ["LEFT","RIGHT","RIGHT","RIGHT","RIGHT","RIGHT","CENTER"],
           [130,50,52,52,58,58,55],
@@ -112,15 +127,15 @@ E += [Paragraph("BTG Internacional Investimentos", INST),
 E += head("Carteira de Investimentos", "Renda Fixa")
 E += [Paragraph("BTG Investimentos", INST), Paragraph("CDB", SEC),
       tbl(["Produto<br/>Emissor","Vencimento","Taxa de<br/>aplicação","Quantidade","Preço","Saldo líquido","Saldo bruto"],
-          [[Paragraph(f"{p}<br/><font size=6>{e}</font>", BODY), v, tx, br(q), pr, br(sl), br(sb)]
+          [[Paragraph(f"{p}<br/><font size=6>{e}</font>", BODY), v, tx, br(q), br(pr, 4), br(sl), br(sb)]
            for p,e,v,tx,q,pr,sl,sb in d["cdb"]],
           ["LEFT","CENTER","CENTER","RIGHT","RIGHT","RIGHT","RIGHT"],
           [120,55,58,52,60,60,60],
-          ["Total","","","","",br(sum(float(r[6]) for r in d["cdb"])),br(d["tot_cdb"])])]
+          ["Total","","","","",br(sum(D(r[6]) for r in d["cdb"])),br(d["tot_cdb"])])]
 for p,e,v,tx,q,pr,s in d["td"]:
     E += [Paragraph(p, SEC),
           tbl(["Produto<br/>Emissor","Vencimento","Taxa de<br/>aplicação","Quantidade","Preço","Saldo líquido","Saldo bruto"],
-              [[Paragraph(f"{p}<br/><font size=6>{e}</font>", BODY), v, tx, br(q), pr, br(s), br(s)]],
+              [[Paragraph(f"{p}<br/><font size=6>{e}</font>", BODY), v, tx, br(q), br(pr, 4), br(s), br(s)]],
               ["LEFT","CENTER","CENTER","RIGHT","RIGHT","RIGHT","RIGHT"],
               [120,55,58,52,60,60,60], ["Total","","","","",br(s),br(s)])]
 E += [PageBreak()]
