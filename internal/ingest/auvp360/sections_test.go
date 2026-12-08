@@ -44,8 +44,11 @@ func fixtureSections(t *testing.T) []Section {
 
 const carteira = "Carteira de Investimentos"
 
-// fixtureRVPage é a página de Renda Variável da fixture sintética.
-const fixtureRVPage = 9
+// Páginas da fixture sintética: mudam quando tools/gen-fixture ganha página.
+const (
+	fixtureIntlPage = 7  // Internacional
+	fixtureRVPage   = 11 // Renda Variável
+)
 
 func TestDetectSectionsCarteiraMarkets(t *testing.T) {
 	got := subtitlesOf(fixtureSections(t), carteira)

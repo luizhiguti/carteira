@@ -96,19 +96,52 @@ E += [Paragraph("Alocação por instituição Global", SEC),
       Paragraph(f"*Os valores apresentados nos gráficos acima foram calculados com base na taxa de câmbio "
                 f"do dia 10/03/2026, de R$ {br(d['fx'])} por dólar.", FOOT), PageBreak()]
 
-# ---------- classes onshore ----------
-c = d["classes"]
-E += head("Classes de ativos Onshore", "Alocação por Estratégia Onshore")
-E += [tbl(["Classes/Estratégias","Valor bruto"],
-          [[k,br(v)] for k,v in c.items() if k!="total"], ["LEFT","RIGHT"], [330,140],
-          ["Total", br(c["total"])]), PageBreak()]
+# ---------- páginas de resumo ----------
+# Layout do real (specs/001): título, subtítulo, "Atualização:", legenda do
+# gráfico ("52.37% - Nome", ponto decimal, fonte regular) e uma tabela sem
+# título com Percentual e linha Total em negrito. São o insumo da
+# reconciliação; a Visão do patrimônio acima só fornece o total.
+def pct(v, tot):
+    return br(D(v) * 100 / D(tot)) + "%"
 
-# ---------- renda fixa por emissor ----------
-E += head("Renda Fixa Onshore", "Alocação por Emissor", False)
-E += [tbl(["Emissor","Quantidade de Ativos","Valor bruto"],
-          [[k,str(v[0]),br(v[1])] for k,v in d["emissores"].items()],
-          ["LEFT","CENTER","RIGHT"], [250,110,110],
-          ["Total",str(sum(v[0] for v in d["emissores"].values())),br(d["mercados"]["Renda Fixa"])]), PageBreak()]
+def legenda(itens, tot):
+    return [Paragraph(f"{(D(v) * 100 / D(tot)).quantize(D('0.01'))}% - {k}", BODY) for k, v in itens] + [Spacer(1, 14)]
+
+def resumo(titulo, sub, itens, tot, header, row, aligns, widths, total_row, valores=False):
+    return head(titulo, sub, valores) + legenda(itens, tot) + [
+        tbl(header, [row(k, v) for k, v in itens], aligns, widths, total_row), PageBreak()]
+
+inst_itens = list(d["instituicoes"].items())
+E += resumo("Instituições", "Alocação por instituições", inst_itens, d["total"],
+            ["Instituição","Percentual","Moeda","Valor bruto"],
+            lambda k, v: [k, pct(v, d["total"]), "BRL", br(v)],
+            ["LEFT","CENTER","CENTER","RIGHT"], [210,90,70,100],
+            ["Total","100%","BRL",br(d["total"])])
+
+merc_itens = list(d["mercados"].items())
+E += resumo("Distribuição por mercado", "Alocação dos ativos", merc_itens, d["total"],
+            ["Mercados","Percentual","Moeda","Valor bruto"],
+            lambda k, v: [k, pct(v, d["total"]), "BRL", br(v)],
+            ["LEFT","CENTER","CENTER","RIGHT"], [210,90,70,100],
+            ["Total","100,00%","",br(d["total"])])
+
+c = d["classes"]
+cls_itens = [(k, v) for k, v in c.items() if k != "total"]
+E += resumo("Classes de ativos Onshore", "Alocação por Estratégia Onshore", cls_itens, c["total"],
+            ["Classes/Estratégias","Percentual","Valor bruto"],
+            lambda k, v: [k, pct(v, c["total"]), "R$ " + br(v)],
+            ["LEFT","CENTER","RIGHT"], [280,90,100],
+            ["Total","100,00%","R$ " + br(c["total"])], valores=True)
+
+# Emissor longo quebra em duas linhas na mesma fonte, com os valores
+# centrados contra ele, como no real.
+rf = d["mercados"]["Renda Fixa"]
+emis_itens = list(d["emissores"].items())
+E += resumo("Renda Fixa Onshore", "Alocação por Emissor", [(k, v[1]) for k, v in emis_itens], rf,
+            ["Emissor","Percentual","Quantidade de Ativos","Valor bruto"],
+            lambda k, v: [Paragraph(k, BODY), pct(v, rf), str(d["emissores"][k][0]), br(v)],
+            ["LEFT","CENTER","CENTER","RIGHT"], [200,80,100,90],
+            ["Total","100,00%",str(sum(v[0] for v in d["emissores"].values())),br(rf)])
 
 # ---------- internacional ----------
 E += head("Carteira de Investimentos", "Internacional")

@@ -40,7 +40,7 @@
 
 ## Reconciliação
 
-- [ ] Páginas-resumo: mercados, instituições, emissores e classes onshore
+- [x] Páginas-resumo: mercados, instituições, emissores e classes onshore
       (insumo de H1, H2, H6–H10)
 - [ ] `reconcile.go` com as 10 invariantes hard
 - [ ] 2 invariantes soft com log de warning

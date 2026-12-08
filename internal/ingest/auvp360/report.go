@@ -34,6 +34,8 @@ type Report struct {
 	Crypto       []Crypto
 	Cash         []Cash
 	StockLending []StockLending // Aluguel de Ações: não é posição patrimonial (specs/002)
+
+	Summary Summary // páginas de resumo: o outro lado da reconciliação
 }
 
 const (

@@ -28,15 +28,15 @@ Nem toda seção vira posição. Algumas servem só para reconciliação.
 |---|---|
 | Capa (conta, perfil, período, data de geração) | Metadados do snapshot |
 | Visão do patrimônio — total | Reconciliação (H1, H2) |
-| Visão do patrimônio — por instituição | Reconciliação + dimensão |
-| Visão do patrimônio — por mercado | Reconciliação + dimensão |
+| Visão do patrimônio — por instituição | Ignorar: repete a página Instituições, com nomes truncados |
+| Visão do patrimônio — por mercado | Ignorar: repete Distribuição por mercado |
 | Rodapé de câmbio | `fx_rate` + `fx_rate_date` do snapshot |
-| Instituições | Reconciliação (redundante com a capa) |
-| Distribuição por mercado | Reconciliação (redundante) |
+| Instituições | Reconciliação (H2, H6, H9) + dimensão |
+| Distribuição por mercado | Reconciliação (H1, H3–H5, H7, H8, H10) + dimensão |
 | Liquidez Onshore (agregada) | Dimensão de liquidez |
 | Liquidez Onshore (por instituição) | Reconciliação soft (S1) |
-| Classes de ativos Onshore (agregada) | Dimensão de classe |
-| Classes de ativos Onshore (por instituição) | Reconciliação (H9) |
+| Classes de ativos Onshore (agregada) | Reconciliação (H9) + dimensão de classe |
+| Classes de ativos Onshore (por instituição) | Não lida: soma igual à da agregada, e a coluna Mercados ocupa várias linhas |
 | Renda Fixa Onshore — por emissor | Reconciliação (H8) |
 | Carteira — Conta Corrente | **Posições** |
 | Carteira — Internacional (Conta Corrente) | **Posições** |

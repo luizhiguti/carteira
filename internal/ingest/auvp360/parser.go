@@ -25,8 +25,13 @@ func Parse(pdf []byte) (*Report, error) {
 		return nil, fmt.Errorf("parse visão 360: rodapé de câmbio: %w", err)
 	}
 
+	sections := detectSections(lines)
+	if err := parseSummary(r, sections); err != nil {
+		return nil, fmt.Errorf("parse visão 360: resumo: %w", err)
+	}
+
 	var carteira []Section
-	for _, s := range detectSections(lines) {
+	for _, s := range sections {
 		if s.Title == carteiraTitle {
 			carteira = append(carteira, s)
 		}

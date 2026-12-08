@@ -115,8 +115,8 @@ func TestExtractFragmentsRightEdgesUseRealWidths(t *testing.T) {
 
 func TestExtractFragmentsTwoLineCell(t *testing.T) {
 	fs := fixtureFragments(t)
-	name := find(t, fs, 5, "Gold Trust (ETF) iShares")
-	tick := find(t, fs, 5, "IAU | NYSE ARCA")
+	name := find(t, fs, fixtureIntlPage, "Gold Trust (ETF) iShares")
+	tick := find(t, fs, fixtureIntlPage, "IAU | NYSE ARCA")
 	if name.Obj != tick.Obj {
 		t.Errorf("nome (obj %d) e ticker (obj %d) vêm do mesmo text object", name.Obj, tick.Obj)
 	}
