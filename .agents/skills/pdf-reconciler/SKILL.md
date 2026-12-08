@@ -69,4 +69,4 @@ Ao executar o spike (`.\task.ps1 spike` ou `make spike`), responda rigorosamente
 3. A tabela de Ações reconstrói as 5 colunas perfeitamente?
 
 Se a biblioteca em Go travar ou não conseguir agrupar com fidelidade:
-- **Plano B:** Não force. Ative o sidecar Python com `pdfplumber` (`extract_tables()`) e registre o ADR em `docs/adr/0004-extracao-de-pdf.md`.
+- **Plano B:** Não force. Ative o sidecar Python com `pdfplumber` (`extract_tables()`) e registre o ADR em `docs/adr/0005-extracao-de-pdf.md`.

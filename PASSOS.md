@@ -63,10 +63,11 @@ make db-up          # Postgres em localhost:5433
 git add -A && git commit -m "chore: bootstrap do backend"
 ```
 
-> **Sobre commitar o PDF:** ele contém patrimônio real. Vale commitar, porque é
-> a fixture do golden test e o repo é privado. Se um dia virar público ou SaaS,
-> troque por um PDF com valores adulterados — e anote que a fixture mudou,
-> senão o golden test quebra sem motivo aparente.
+> **Nunca commite o PDF real.** Ele contém patrimônio real e o repo é público
+> desde o commit #1 (ADR 0004). `testdata/real.pdf` é gitignored, o hook
+> `pre-commit` bloqueia qualquer `.pdf` fora da fixture sintética, e o golden
+> test faz `t.Skip` quando o arquivo não existe. Em máquina nova, confirme o
+> hook: `git config core.hooksPath` deve responder `scripts/hooks`.
 
 ---
 
@@ -136,7 +137,7 @@ Depois, o teste mais duro: a tabela de ETF, que tem célula de duas linhas
 
 **Se travar em uma sessão:** pare. Ative o plano B do `plan.md` (sidecar Python
 com `pdfplumber`) e peça ao modelo para escrever
-`docs/adr/0004-extracao-de-pdf.md` registrando o que falhou e por quê. Não
+`docs/adr/0005-extracao-de-pdf.md` registrando o que falhou e por quê. Não
 insista — isso é decisão de arquitetura, não teimosia.
 
 ---
