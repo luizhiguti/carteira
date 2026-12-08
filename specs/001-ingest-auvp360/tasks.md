@@ -12,9 +12,9 @@
 
 ## Extração
 
-- [ ] `fragments.go` — extração + normalização do eixo Y
-- [ ] `lines.go` — agrupamento por Y, ordenação por X, inserção de espaços
-- [ ] Teste: linha de cabeçalho de Ações reconstruída corretamente
+- [x] `fragments.go` — extração + normalização do eixo Y
+- [x] `lines.go` — agrupamento por Y, ordenação por X, inserção de espaços
+- [x] Teste: linha de cabeçalho de Ações reconstruída corretamente
 - [x] `numbers.go` — decimal pt-BR, datas curtas e longas, taxas
 - [x] Fuzz test no parser de decimal
 - [ ] `sections.go` — âncoras textuais, continuação entre páginas
