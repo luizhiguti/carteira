@@ -121,9 +121,12 @@ Negativas e riscos para a Etapa 4:
 - Limiares (faixa de cabeçalho, distância entre linhas de uma célula) foram
   calibrados em dois PDFs. Cada PDF real que falhar vira fixture nova.
 
-## Divergências encontradas, a decidir
+## Divergências encontradas
 
-Registradas aqui; os specs não foram alterados neste ADR.
+Registradas aqui; os specs não foram alterados junto com este ADR. Depois:
+o item 1 e os cabeçalhos com `<br/>` do item 5 foram corrigidos no gerador da
+fixture, e os itens 2 a 4 em `specs/001-ingest-auvp360/{spec,plan}.md`. O resto
+do item 5 continua em aberto.
 
 1. **Fixture com números fora de pt-BR.** `mkpdf.py` imprime Quantidade do ETF
    (`18.40`) e Preço de CDB e Tesouro (`2418.7715`) sem formatação pt-BR. A

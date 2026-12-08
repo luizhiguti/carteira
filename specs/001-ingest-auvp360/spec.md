@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Transformar um PDF "Relatório de Investimentos Visão 360°" num snapshot
+Transformar o PDF do relatório Visão 360° num snapshot
 estruturado, validado e persistido. É o coração do produto e o maior risco
 técnico.
 
@@ -54,11 +54,16 @@ Nem toda seção vira posição. Algumas servem só para reconciliação.
 Cada tipo tem shape próprio. O parser precisa de um schema por tabela.
 
 **Ações / Fundos Imobiliários** — `Ação · Quantidade · Preço · Saldo bruto · Atualização`
-Sem preço médio, sem custo. Deliberado: é limitação da fonte.
+Sem preço médio, sem custo. Deliberado: é limitação da fonte. As duas tabelas
+têm **o mesmo cabeçalho** e podem dividir a página: quem as distingue é o
+título da seção em negrito acima de cada uma.
 
-**ETF internacional** — `Ativo · Exchange · Quantidade · Preço · Preço Médio · Custo base · Saldo · Atualização`
-Única tabela com custo. `Ativo` é multi-linha: nome longo em cima, `TICKER | EXCHANGE`
-embaixo em fonte menor.
+**ETF internacional** — `Ativo/Exchange · Quantidade · Preço · Preço Médio · Custo base · Saldo · Atualização`
+Única tabela com custo. `Ativo/Exchange` é **uma** coluna com rótulo empilhado
+(o mesmo vale para `Preço Médio` e `Custo base`), não duas. A célula é
+multi-linha: o nome em fonte normal, quebrando em 1 a 3 linhas, e por último
+`TICKER | EXCHANGE` em fonte menor. As demais células da linha ficam
+centralizadas verticalmente contra ela.
 
 **CDB** — `Produto · Emissor · Vencimento · Taxa de aplicação · Quantidade · Preço · Saldo líquido · Saldo bruto · Atualização`
 `Produto` e `Emissor` ocupam duas linhas na mesma célula.
