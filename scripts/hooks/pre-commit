@@ -8,7 +8,9 @@
 
 set -uo pipefail
 fail=0
-files=$(git diff --cached --name-only --diff-filter=ACM)
+# R incluso: sem ele, `git mv` de um arquivo versionado para *.pdf ou
+# *.local.* passaria direto, porque o diff reporta renomeação, não adição.
+files=$(git diff --cached --name-only --diff-filter=ACMR)
 [ -z "$files" ] && exit 0
 
 block() { echo "  BLOQUEADO  $1"; echo "             $2"; fail=1; }
@@ -32,6 +34,9 @@ done
 for f in $files; do
   [ -f "$f" ] || continue
   case "$f" in *.png|*.jpg|*.jpeg|*.pdf|*.zip) continue ;; esac
+  # Este hook contém os próprios padrões e casaria consigo mesmo.
+  # Exceção por caminho exato, como a da fixture.
+  [ "$f" = "scripts/hooks/pre-commit" ] && continue
   content=$(git show ":$f" 2>/dev/null) || continue
 
   # CPF formatado
