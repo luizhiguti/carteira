@@ -17,7 +17,7 @@
 - [x] Teste: linha de cabeçalho de Ações reconstruída corretamente
 - [x] `numbers.go` — decimal pt-BR, datas curtas e longas, taxas
 - [x] Fuzz test no parser de decimal
-- [ ] `sections.go` — âncoras textuais, continuação entre páginas
+- [x] `sections.go` — âncoras textuais, continuação entre páginas
 - [ ] `tables.go` — detecção de cabeçalho e limites de coluna
 - [ ] Heurística de célula multi-linha por FontSize
 
