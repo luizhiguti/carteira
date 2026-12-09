@@ -51,10 +51,11 @@
 
 ## Golden
 
-- [ ] Copiar PDF de referência para `testdata/`
-- [ ] `make golden`
-- [ ] `.golden.json` revisado linha a linha contra o PDF
-- [ ] Teste de regressão no CI
+- [x] Copiar PDF de referência para `testdata/` (a fixture sintética)
+- [x] `make golden`
+- [x] `.golden.json` revisado linha a linha contra o PDF (o da fixture; os dos
+      relatórios reais, locais, são revisados pelo autor)
+- [x] Teste de regressão no CI (`.github/workflows/ci.yml`)
 
 ## Persistência
 

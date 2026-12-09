@@ -43,8 +43,14 @@ for f in $files; do
   echo "$content" | grep -qE '[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}' \
     && block "$f" "Parece conter CPF."
 
-  # Conta mascarada no formato do relatório (asteriscos seguidos de dígitos)
-  echo "$content" | grep -qE '\*{4,}[0-9]{3,}' \
+  # Conta mascarada no formato do relatório (asteriscos seguidos de dígitos).
+  # O golden da fixture contém a conta fictícia dela, ******000 (gerada em
+  # tools/gen-fixture/mkpdf.py): só esse literal exato é retirado antes da
+  # busca, e só nesse arquivo. Qualquer outra máscara continua bloqueada.
+  masked="$content"
+  [ "$f" = "testdata/fixture-sintetica.golden.json" ] \
+    && masked=$(printf '%s' "$content" | sed 's/"\*\*\*\*\*\*000"/"FIXTURE"/g')
+  echo "$masked" | grep -qE '\*{4,}[0-9]{3,}' \
     && block "$f" "Parece conter número de conta mascarado."
 
   # Nome do relatório original

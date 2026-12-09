@@ -138,7 +138,15 @@ versiona: o anterior recebe `superseded_at` e o novo vira ativo.
 ## Testes
 
 - **Golden file** — `testdata/fixture-sintetica.pdf` → `.golden.json`.
-  `make golden` regenera; revisar diff manualmente é obrigatório.
+  `make golden` regenera; revisar diff manualmente é obrigatório. O golden é o
+  `Report` inteiro, na ordem dos campos, com cada decimal na escala em que foi
+  lido (`11442.00`, `0.03185400000000`). Só é gravado se o relatório
+  reconcilia. Roda em CI.
+- **Golden dos relatórios reais** — `testdata/real*.pdf` →
+  `testdata/real*.golden.json`, gerado pelo mesmo `make golden`, gitignored e
+  bloqueado pelo hook. Regressão da extração fiel, só na máquina do autor;
+  ausente, o teste pula. Divergência é relatada pelos caminhos JSON, nunca
+  pelos valores.
 - **Unitários** por função de parse (números pt-BR, datas, taxas, tickers).
 - **Reconciliação** com fixtures sintéticas onde a invariante é violada de
   propósito, verificando que o import falha com o erro certo.

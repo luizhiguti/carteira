@@ -1,0 +1,606 @@
+{
+  "ReferenceDate": "2026-03-12T00:00:00Z",
+  "GeneratedAt": "2026-03-12T04:15:00-03:00",
+  "PeriodStart": "2026-03-12T00:00:00Z",
+  "PeriodEnd": "2026-03-12T00:00:00Z",
+  "AccountMasked": "******000",
+  "RiskProfile": "Moderado",
+  "FXRate": "5.42",
+  "FXRateDate": "2026-03-10T00:00:00Z",
+  "Stocks": [
+    {
+      "Institution": "BTG Investimentos",
+      "Ticker": "PETR4",
+      "Quantity": "300.00",
+      "Price": "38.14",
+      "GrossValue": "11442.00",
+      "PricedAt": "2026-03-11T00:00:00Z"
+    },
+    {
+      "Institution": "BTG Investimentos",
+      "Ticker": "VALE3",
+      "Quantity": "150.00",
+      "Price": "61.20",
+      "GrossValue": "9180.00",
+      "PricedAt": "2026-03-11T00:00:00Z"
+    },
+    {
+      "Institution": "BTG Investimentos",
+      "Ticker": "ITSA4",
+      "Quantity": "800.00",
+      "Price": "10.55",
+      "GrossValue": "8440.00",
+      "PricedAt": "2026-03-11T00:00:00Z"
+    },
+    {
+      "Institution": "BTG Investimentos",
+      "Ticker": "TAEE11",
+      "Quantity": "120.00",
+      "Price": "36.90",
+      "GrossValue": "4428.00",
+      "PricedAt": "2026-03-11T00:00:00Z"
+    },
+    {
+      "Institution": "BTG Investimentos",
+      "Ticker": "SANB11",
+      "Quantity": "90.00",
+      "Price": "28.75",
+      "GrossValue": "2587.50",
+      "PricedAt": "2026-03-11T00:00:00Z"
+    },
+    {
+      "Institution": "BTG Investimentos",
+      "Ticker": "BBSE3",
+      "Quantity": "200.00",
+      "Price": "39.60",
+      "GrossValue": "7920.00",
+      "PricedAt": "2026-03-11T00:00:00Z"
+    },
+    {
+      "Institution": "BTG Investimentos",
+      "Ticker": "VIVT3",
+      "Quantity": "110.00",
+      "Price": "26.45",
+      "GrossValue": "2909.50",
+      "PricedAt": "2026-03-11T00:00:00Z"
+    },
+    {
+      "Institution": "BTG Investimentos",
+      "Ticker": "RADL3",
+      "Quantity": "180.00",
+      "Price": "22.10",
+      "GrossValue": "3978.00",
+      "PricedAt": "2026-03-11T00:00:00Z"
+    },
+    {
+      "Institution": "BTG Investimentos",
+      "Ticker": "TOTS3",
+      "Quantity": "240.00",
+      "Price": "33.85",
+      "GrossValue": "8124.00",
+      "PricedAt": "2026-03-11T00:00:00Z"
+    },
+    {
+      "Institution": "BTG Investimentos",
+      "Ticker": "PSSA3",
+      "Quantity": "70.00",
+      "Price": "48.30",
+      "GrossValue": "3381.00",
+      "PricedAt": "2026-03-11T00:00:00Z"
+    },
+    {
+      "Institution": "BTG Investimentos",
+      "Ticker": "ODPV3",
+      "Quantity": "400.00",
+      "Price": "12.65",
+      "GrossValue": "5060.00",
+      "PricedAt": "2026-03-11T00:00:00Z"
+    },
+    {
+      "Institution": "BTG Investimentos",
+      "Ticker": "LEVE3",
+      "Quantity": "130.00",
+      "Price": "31.40",
+      "GrossValue": "4082.00",
+      "PricedAt": "2026-03-11T00:00:00Z"
+    }
+  ],
+  "REITs": [
+    {
+      "Institution": "BTG Investimentos",
+      "Ticker": "MXRF11",
+      "Quantity": "900.00",
+      "Price": "10.28",
+      "GrossValue": "9252.00",
+      "PricedAt": "2026-03-11T00:00:00Z"
+    },
+    {
+      "Institution": "BTG Investimentos",
+      "Ticker": "HGRU11",
+      "Quantity": "45.00",
+      "Price": "129.40",
+      "GrossValue": "5823.00",
+      "PricedAt": "2026-03-11T00:00:00Z"
+    },
+    {
+      "Institution": "BTG Investimentos",
+      "Ticker": "VGHF11",
+      "Quantity": "700.00",
+      "Price": "8.94",
+      "GrossValue": "6258.00",
+      "PricedAt": "2026-03-11T00:00:00Z"
+    },
+    {
+      "Institution": "BTG Investimentos",
+      "Ticker": "KNRI11",
+      "Quantity": "60.00",
+      "Price": "162.75",
+      "GrossValue": "9765.00",
+      "PricedAt": "2026-03-11T00:00:00Z"
+    },
+    {
+      "Institution": "BTG Investimentos",
+      "Ticker": "XPLG11",
+      "Quantity": "85.00",
+      "Price": "101.30",
+      "GrossValue": "8610.50",
+      "PricedAt": "2026-03-11T00:00:00Z"
+    },
+    {
+      "Institution": "BTG Investimentos",
+      "Ticker": "HSML11",
+      "Quantity": "110.00",
+      "Price": "88.55",
+      "GrossValue": "9740.50",
+      "PricedAt": "2026-03-11T00:00:00Z"
+    }
+  ],
+  "ETFs": [
+    {
+      "Institution": "BTG Internacional Investimentos",
+      "Name": "Total Stock Market ETF Vanguard",
+      "Ticker": "VTI",
+      "Exchange": "NYSE ARCA",
+      "Quantity": "18.40",
+      "Price": "1642.55",
+      "AvgPrice": "1488.20",
+      "CostBasis": "27382.88",
+      "GrossValue": "30222.92",
+      "PricedAt": "2026-03-12T00:00:00Z"
+    },
+    {
+      "Institution": "BTG Internacional Investimentos",
+      "Name": "Core MSCI Total Intl Stock ETF iShares",
+      "Ticker": "IXUS",
+      "Exchange": "NASDAQ",
+      "Quantity": "42.15",
+      "Price": "402.18",
+      "AvgPrice": "371.05",
+      "CostBasis": "15639.76",
+      "GrossValue": "16951.89",
+      "PricedAt": "2026-03-12T00:00:00Z"
+    },
+    {
+      "Institution": "BTG Internacional Investimentos",
+      "Name": "US Treasury 20+ Year ETF iShares",
+      "Ticker": "TLT",
+      "Exchange": "NASDAQ",
+      "Quantity": "9.80",
+      "Price": "494.62",
+      "AvgPrice": "533.40",
+      "CostBasis": "5227.32",
+      "GrossValue": "4847.28",
+      "PricedAt": "2026-03-12T00:00:00Z"
+    },
+    {
+      "Institution": "BTG Internacional Investimentos",
+      "Name": "Health Care Select Sector SPDR",
+      "Ticker": "XLV",
+      "Exchange": "NYSE ARCA",
+      "Quantity": "12.36",
+      "Price": "731.05",
+      "AvgPrice": "688.92",
+      "CostBasis": "8514.05",
+      "GrossValue": "9035.78",
+      "PricedAt": "2026-03-12T00:00:00Z"
+    },
+    {
+      "Institution": "BTG Internacional Investimentos",
+      "Name": "Gold Trust (ETF) iShares",
+      "Ticker": "IAU",
+      "Exchange": "NYSE ARCA",
+      "Quantity": "6.05",
+      "Price": "441.83",
+      "AvgPrice": "398.16",
+      "CostBasis": "2408.87",
+      "GrossValue": "2673.07",
+      "PricedAt": "2026-03-12T00:00:00Z"
+    }
+  ],
+  "FixedIncome": [
+    {
+      "Institution": "BTG Investimentos",
+      "Kind": "CDB",
+      "Series": "",
+      "Product": "CDB",
+      "Issuer": "BANCO MODAL S.A.",
+      "Maturity": "2030-09-18T00:00:00Z",
+      "RateText": "13,20% a.a.",
+      "Quantity": "1.00",
+      "Price": "2418.7715",
+      "NetValue": "2371.42",
+      "GrossValue": "2418.77",
+      "PricedAt": "2026-03-12T00:00:00Z"
+    },
+    {
+      "Institution": "BTG Investimentos",
+      "Kind": "CDB",
+      "Series": "",
+      "Product": "CDB",
+      "Issuer": "BANCO BTG PACTUAL S A",
+      "Maturity": "2029-05-21T00:00:00Z",
+      "RateText": "CDI",
+      "Quantity": "9400.00",
+      "Price": "0.0111",
+      "NetValue": "103.05",
+      "GrossValue": "104.34",
+      "PricedAt": "2026-03-12T00:00:00Z"
+    },
+    {
+      "Institution": "BTG Investimentos",
+      "Kind": "CDB",
+      "Series": "",
+      "Product": "CDB",
+      "Issuer": "BANCO BTG PACTUAL S A",
+      "Maturity": "2029-08-14T00:00:00Z",
+      "RateText": "CDI",
+      "Quantity": "3150.00",
+      "Price": "0.0109",
+      "NetValue": "33.86",
+      "GrossValue": "34.34",
+      "PricedAt": "2026-03-12T00:00:00Z"
+    },
+    {
+      "Institution": "BTG Investimentos",
+      "Kind": "TESOURO_DIRETO",
+      "Series": "NTNB-P",
+      "Product": "TESOURO DIRETO - NTNB-P",
+      "Issuer": "BACEN-BANCO CENTRAL DO BRASIL - RJ",
+      "Maturity": "2045-08-15T00:00:00Z",
+      "RateText": "IPCA + 6,21%",
+      "Quantity": "4.10",
+      "Price": "912.3500",
+      "NetValue": "3740.64",
+      "GrossValue": "3740.64",
+      "PricedAt": "2026-03-12T00:00:00Z"
+    },
+    {
+      "Institution": "BTG Investimentos",
+      "Kind": "TESOURO_DIRETO",
+      "Series": "NTN-B1",
+      "Product": "TESOURO DIRETO - NTN-B1",
+      "Issuer": "BACEN-BANCO CENTRAL DO BRASIL - RJ",
+      "Maturity": "2055-05-15T00:00:00Z",
+      "RateText": "IPCA + 6,88%",
+      "Quantity": "31.20",
+      "Price": "184.2700",
+      "NetValue": "5749.22",
+      "GrossValue": "5749.22",
+      "PricedAt": "2026-03-12T00:00:00Z"
+    },
+    {
+      "Institution": "Nubank",
+      "Kind": "LCA",
+      "Series": "",
+      "Product": "LCA",
+      "Issuer": "BANCO INTER S.A.",
+      "Maturity": "2028-07-20T00:00:00Z",
+      "RateText": "92,00% do CDI",
+      "Quantity": "2.00",
+      "Price": "1043.5120",
+      "NetValue": "2087.02",
+      "GrossValue": "2087.02",
+      "PricedAt": "2026-03-12T00:00:00Z"
+    },
+    {
+      "Institution": "Nubank",
+      "Kind": "RDB",
+      "Series": "",
+      "Product": "RDB",
+      "Issuer": "NU FINANCEIRA S.A. - SOCIEDADE DE CREDITO FINANCIAMENTO E INVESTIMENTO",
+      "Maturity": "2027-11-05T00:00:00Z",
+      "RateText": "100,00% do CDI",
+      "Quantity": "650.00",
+      "Price": "1.0874",
+      "NetValue": "697.21",
+      "GrossValue": "706.81",
+      "PricedAt": "2026-03-12T00:00:00Z"
+    },
+    {
+      "Institution": "Nubank",
+      "Kind": "TESOURO_DIRETO",
+      "Series": "LTN",
+      "Product": "LTN",
+      "Issuer": "BACEN-BANCO CENTRAL DO BRASIL - RJ",
+      "Maturity": "2029-01-01T00:00:00Z",
+      "RateText": "12,35% a.a.",
+      "Quantity": "3.40",
+      "Price": "742.1180",
+      "NetValue": "2480.15",
+      "GrossValue": "2523.20",
+      "PricedAt": "2026-03-12T00:00:00Z"
+    }
+  ],
+  "Funds": [
+    {
+      "Institution": "Nubank",
+      "Name": "ALFA RESERVA FUNDO DE INVESTIMENTO RENDA FIXA REFERENCIADO DI CREDITO PRIVADO",
+      "Liquidity": "D+1",
+      "Price": "1.28",
+      "Quantity": "1187.44",
+      "GrossValue": "1519.92",
+      "PricedAt": "2026-03-12T00:00:00Z"
+    },
+    {
+      "Institution": "Nubank",
+      "Name": "BETA MULTIMERCADO FUNDO DE INVESTIMENTO EM COTAS",
+      "Liquidity": "D+30",
+      "Price": "2.07",
+      "Quantity": "415.10",
+      "GrossValue": "859.26",
+      "PricedAt": "2026-03-12T00:00:00Z"
+    }
+  ],
+  "Crypto": [
+    {
+      "Institution": "BTG Investimentos",
+      "Product": "XBT BITCOIN (XBT)",
+      "Code": "XBT",
+      "Quantity": "0.03185400000000",
+      "Invested": "16204.90",
+      "GrossValue": "12885.63",
+      "PricedAt": "2026-03-12T00:00:00Z"
+    },
+    {
+      "Institution": "BTG Investimentos",
+      "Product": "XET ETHEREUM (XET)",
+      "Code": "XET",
+      "Quantity": "0.412700000000",
+      "Invested": "3109.55",
+      "GrossValue": "3446.11",
+      "PricedAt": "2026-03-12T00:00:00Z"
+    }
+  ],
+  "Cash": [
+    {
+      "Institution": "BTG Internacional Investimentos",
+      "Market": "Internacional",
+      "Date": "2026-03-12T00:00:00Z",
+      "Balance": "6.31",
+      "Inferred": false
+    },
+    {
+      "Institution": "BTG Investimentos",
+      "Market": "Conta Corrente",
+      "Date": "2026-03-12T00:00:00Z",
+      "Balance": "47.29",
+      "Inferred": false
+    },
+    {
+      "Institution": "BTG Banking",
+      "Market": "Conta Corrente",
+      "Date": "2026-03-12T00:00:00Z",
+      "Balance": "8412.66",
+      "Inferred": true
+    }
+  ],
+  "StockLending": [
+    {
+      "Institution": "BTG Investimentos",
+      "Ticker": "PETR4",
+      "Quantity": "300.00",
+      "Side": "DOADOR",
+      "OperationDate": "2026-03-10T00:00:00Z",
+      "MaturityDate": "2026-04-12T00:00:00Z",
+      "AnnualRate": "0.05",
+      "ReferenceValue": "38.14",
+      "TransferValue": "0.05",
+      "ContractedValue": "11442.00",
+      "NetResult": "0.04"
+    },
+    {
+      "Institution": "BTG Investimentos",
+      "Ticker": "ITSA4",
+      "Quantity": "800.00",
+      "Side": "DOADOR",
+      "OperationDate": "2026-03-10T00:00:00Z",
+      "MaturityDate": "2026-04-12T00:00:00Z",
+      "AnnualRate": "0.03",
+      "ReferenceValue": "10.55",
+      "TransferValue": "0.08",
+      "ContractedValue": "8440.00",
+      "NetResult": "0.07"
+    }
+  ],
+  "Summary": {
+    "Total": "229571.97",
+    "Institutions": [
+      {
+        "Name": "BTG Investimentos",
+        "Percent": "65.22",
+        "Value": "149725.85",
+        "Assets": 0
+      },
+      {
+        "Name": "BTG Banking",
+        "Percent": "3.66",
+        "Value": "8412.66",
+        "Assets": 0
+      },
+      {
+        "Name": "BTG Internacional Investimentos",
+        "Percent": "27.76",
+        "Value": "63737.25",
+        "Assets": 0
+      },
+      {
+        "Name": "Nubank",
+        "Percent": "3.35",
+        "Value": "7696.21",
+        "Assets": 0
+      }
+    ],
+    "Markets": [
+      {
+        "Name": "Renda Variável",
+        "Percent": "52.70",
+        "Value": "120981.11",
+        "Assets": 0
+      },
+      {
+        "Name": "Internacional",
+        "Percent": "27.76",
+        "Value": "63730.94",
+        "Assets": 0
+      },
+      {
+        "Name": "Conta Corrente",
+        "Percent": "3.69",
+        "Value": "8466.26",
+        "Assets": 0
+      },
+      {
+        "Name": "CriptoAtivos",
+        "Percent": "7.11",
+        "Value": "16331.74",
+        "Assets": 0
+      },
+      {
+        "Name": "Renda Fixa",
+        "Percent": "7.56",
+        "Value": "17364.34",
+        "Assets": 0
+      },
+      {
+        "Name": "Fundos",
+        "Percent": "1.04",
+        "Value": "2379.18",
+        "Assets": 0
+      },
+      {
+        "Name": "Valores em Trânsito",
+        "Percent": "0.14",
+        "Value": "318.40",
+        "Assets": 0
+      }
+    ],
+    "Liquidity": [
+      {
+        "Name": "De 0 a 1 dias",
+        "Percent": "6.02",
+        "Value": "9979.87",
+        "Assets": 0
+      },
+      {
+        "Name": "De 2 a 5 dias",
+        "Percent": "82.80",
+        "Value": "137312.85",
+        "Assets": 0
+      },
+      {
+        "Name": "Até 30 dias",
+        "Percent": "0.52",
+        "Value": "859.26",
+        "Assets": 0
+      },
+      {
+        "Name": "1 ano a 5 anos",
+        "Percent": "4.75",
+        "Value": "7874.48",
+        "Assets": 0
+      },
+      {
+        "Name": "Acima de 5 anos",
+        "Percent": "5.72",
+        "Value": "9489.86",
+        "Assets": 0
+      },
+      {
+        "Name": "Valores em Trânsito",
+        "Percent": "0.19",
+        "Value": "318.40",
+        "Assets": 0
+      }
+    ],
+    "Classes": [
+      {
+        "Name": "Pré-fixado",
+        "Percent": "3.15",
+        "Value": "4941.97",
+        "Assets": 0
+      },
+      {
+        "Name": "Inflação",
+        "Percent": "6.04",
+        "Value": "9489.86",
+        "Assets": 0
+      },
+      {
+        "Name": "Pós-fixado",
+        "Percent": "2.83",
+        "Value": "4452.43",
+        "Assets": 0
+      },
+      {
+        "Name": "Multimercado",
+        "Percent": "0.55",
+        "Value": "859.26",
+        "Assets": 0
+      },
+      {
+        "Name": "Renda Variável",
+        "Percent": "45.55",
+        "Value": "71532.11",
+        "Assets": 0
+      },
+      {
+        "Name": "Alternativo",
+        "Percent": "41.88",
+        "Value": "65780.74",
+        "Assets": 0
+      }
+    ],
+    "Issuers": [
+      {
+        "Name": "BACEN-BANCO CENTRAL DO BRASIL - RJ",
+        "Percent": "69.18",
+        "Value": "12013.06",
+        "Assets": 3
+      },
+      {
+        "Name": "BANCO MODAL S.A.",
+        "Percent": "13.93",
+        "Value": "2418.77",
+        "Assets": 1
+      },
+      {
+        "Name": "BANCO BTG PACTUAL S A",
+        "Percent": "0.80",
+        "Value": "138.68",
+        "Assets": 2
+      },
+      {
+        "Name": "BANCO INTER S.A.",
+        "Percent": "12.02",
+        "Value": "2087.02",
+        "Assets": 1
+      },
+      {
+        "Name": "NU FINANCEIRA S.A. - SOCIEDADE DE CREDITO FINANCIAMENTO E INVESTIMENTO",
+        "Percent": "4.07",
+        "Value": "706.81",
+        "Assets": 1
+      }
+    ]
+  }
+}
