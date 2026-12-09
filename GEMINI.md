@@ -40,7 +40,7 @@ Uso pessoal e familiar: 3 carteiras independentes (eu, pai, mãe). Não é um pr
 ```
 cmd/
   api/                    # Entrypoint da API HTTP
-  spike/                  # Spike descartável da Fase 0 (PDF)
+  pdfdump/                # Texto do PDF com dígitos mascarados (diagnóstico de layout)
 internal/
   domain/                 # Entidades e regras puras (zero I/O, zero infra)
   ingest/                 # Interface SnapshotParser + orquestrador
@@ -120,7 +120,7 @@ O repositório suporta nativamente tanto **PowerShell** quanto **Bash / Git Bash
 | **Gerar Queries (sqlc)**     | `make sqlc`         | `.\task.ps1 sqlc`               |
 | **Executar Testes**          | `make test`         | `.\task.ps1 test`               |
 | **Atualizar Golden Files**   | `make golden`       | `.\task.ps1 golden`             |
-| **Rodar Spike Fase 0**       | `make spike`        | `.\task.ps1 spike`              |
+| **Inspecionar PDF (mascarado)** | `make pdfdump PDF=…` | `.\task.ps1 pdfdump … arquivo.pdf` |
 | **Subir API Backend**        | `make api`          | `.\task.ps1 api`                |
 | **Subir Frontend Web**       | `make web`          | `.\task.ps1 web`                |
 | **Ambiente de Dev (DB+API)** | `make dev`          | `.\task.ps1 dev`                |

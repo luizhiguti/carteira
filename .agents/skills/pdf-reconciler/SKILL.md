@@ -62,12 +62,11 @@ Tolerância máxima permitida para absorver arredondamentos: **R$ 0,05**.
 - **S1:** Liquidez Onshore total = $\Sigma(\text{instituições onshore})$ (anomalia comum da fonte em contas internacionais).
 - **S2:** $\Sigma(\text{percentuais}) = 100\%$ (arredondamento a 2 casas decimais raramente soma 100,00%).
 
-## 3. Protocolo de Diagnóstico do Spike (Fase 0)
+## 3. Diagnóstico de layout com `pdfdump`
 
-Ao executar o spike (`.\task.ps1 spike` ou `make spike`), responda rigorosamente:
-1. Fragmentos vêm com coordenadas confiáveis?
-2. Números vêm inteiros ou fragmentados?
-3. A tabela de Ações reconstrói as 5 colunas perfeitamente?
-
-Se a biblioteca em Go travar ou não conseguir agrupar com fidelidade:
-- **Plano B:** Não force. Ative o sidecar Python com `pdfplumber` (`extract_tables()`) e registre o ADR em `docs/adr/0005-extracao-de-pdf.md`.
+O spike da Fase 0 foi removido ao fim da Etapa 4 (`PASSOS.md`); o resultado dele está em `docs/adr/0005-extracao-de-pdf.md`.
+Quando um relatório real novo falha o parse (tabela não suportada, cabeçalho mudou), inspecione
+o layout com `go run ./cmd/pdfdump [-lines] [-page N] arquivo.pdf`:
+1. Dígitos saem mascarados por padrão; nunca use `-raw` com relatório real.
+2. `-lines` mostra o que o parser vê: `[x0-x1 tamanho *negrito]"texto"` por linha.
+3. Não grave a saída em arquivo dentro do repo; a máscara cobre dígitos, não nomes.

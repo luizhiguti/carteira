@@ -1,4 +1,4 @@
-.PHONY: help db-up db-down db-logs migrate migrate-down sqlc test golden spike api web dev
+.PHONY: help db-up db-down db-logs migrate migrate-down sqlc test golden pdfdump api web dev
 
 -include .env
 export
@@ -32,8 +32,9 @@ test:       ## roda os testes
 golden:     ## regenera golden files (REVISE O DIFF)
 	go test ./internal/ingest/... -update
 
-spike:      ## roda o spike da Fase 0
-	go run ./cmd/spike testdata/fixture-sintetica.pdf
+PDF ?= testdata/fixture-sintetica.pdf
+pdfdump:    ## texto do PDF com dígitos mascarados: make pdfdump PDF=testdata/real.pdf ARGS="-lines -page 15"
+	go run ./cmd/pdfdump $(ARGS) $(PDF)
 
 api:        ## sobe a API
 	go run ./cmd/api

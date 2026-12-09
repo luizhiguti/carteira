@@ -56,7 +56,8 @@ PDFs (só lê `/Widths`; a fixture usa Helvetica standard-14 sem larguras, o rea
 usa fontes Type0/Identity-H com larguras em `DescendantFonts[0] /W`), então os
 glifos de um mesmo `Tj` colapsam no mesmo X. A extração reimplementa a máquina
 de estado de texto sobre `pdf.Interpret`, com larguras reais (`/W` + `/DW` para
-Type0, métricas AFM para standard-14), como em `cmd/spike` (ADR 0005). O
+Type0, métricas AFM para standard-14), como no spike da Fase 0 (ADR 0005; o
+código, já removido, está no histórico do git). O
 fragmento é a **linha de um text object** (`BT…ET`), com `x0` e `x1` reais: no
 real, cada linha de célula é um text object; na fixture, uma célula de duas
 linhas é um text object quebrado por `T*`.

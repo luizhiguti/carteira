@@ -44,7 +44,7 @@ function Show-Help {
     Write-Host "  .\task.ps1 sqlc          - Regenera queries tipadas com sqlc"
     Write-Host "  .\task.ps1 test          - Roda a suite de testes (go test ./... -race)"
     Write-Host "  .\task.ps1 golden        - Regenera golden files (go test ./internal/ingest/... -update)"
-    Write-Host "  .\task.ps1 spike         - Roda o spike da Fase 0 com testdata/fixture-sintetica.pdf"
+    Write-Host "  .\task.ps1 pdfdump      - Texto do PDF com dígitos mascarados (ex.: .\task.ps1 pdfdump -lines -page 15 testdata/real.pdf)"
     Write-Host "  .\task.ps1 api           - Sobe a API Go (go run ./cmd/api)"
     Write-Host "  .\task.ps1 web           - Sobe o frontend Next.js (npm run dev na pasta web)"
     Write-Host "  .\task.ps1 dev           - Sobe db + api (abra outro terminal para web)"
@@ -101,9 +101,9 @@ switch ($Target.ToLower()) {
     "golden" {
         go test ./internal/ingest/... -update
     }
-    "spike" {
-        $pdf = if ($ExtraArgs.Count -gt 0) { $ExtraArgs[0] } else { "testdata/fixture-sintetica.pdf" }
-        go run ./cmd/spike $pdf
+    "pdfdump" {
+        $dumpArgs = if ($ExtraArgs.Count -gt 0) { $ExtraArgs } else { @("testdata/fixture-sintetica.pdf") }
+        go run ./cmd/pdfdump @dumpArgs
     }
     "api" {
         go run ./cmd/api
