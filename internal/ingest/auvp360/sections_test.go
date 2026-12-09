@@ -46,8 +46,8 @@ const carteira = "Carteira de Investimentos"
 
 // Páginas da fixture sintética: mudam quando tools/gen-fixture ganha página.
 const (
-	fixtureIntlPage = 7  // Internacional
-	fixtureRVPage   = 11 // Renda Variável
+	fixtureIntlPage = 8  // Internacional
+	fixtureRVPage   = 12 // Renda Variável
 )
 
 func TestDetectSectionsCarteiraMarkets(t *testing.T) {
@@ -81,11 +81,11 @@ func TestDetectSectionsTwoOnOnePage(t *testing.T) {
 	ss := fixtureSections(t)
 	cripto := bodyTexts(sectionNamed(t, ss, carteira, "CriptoAtivos"))
 	cc := bodyTexts(sectionNamed(t, ss, carteira, "Conta Corrente"))
-	if slices.Contains(cripto, "Nubank") {
+	if slices.Contains(cripto, "Conta Corrente de Investimentos") {
 		t.Error("corpo de CriptoAtivos invadiu a seção Conta Corrente")
 	}
-	if !slices.Contains(cc, "Nubank") {
-		t.Errorf("corpo de Conta Corrente sem a instituição Nubank: %q", cc)
+	if !slices.Contains(cc, "Conta Corrente de Investimentos") {
+		t.Errorf("corpo de Conta Corrente sem a tabela: %q", cc)
 	}
 }
 

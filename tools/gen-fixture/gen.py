@@ -107,14 +107,17 @@ cripto_rows = [(n,q,m(D(vi)),m(D(sb))) for n,q,vi,sb in cripto]
 mkt_cripto = m(sum(r[3] for r in cripto_rows))
 
 # ---------------- Conta Corrente / Trânsito ----------------
-cc_btg_inv, cc_btg_bank, cc_nubank = m(D("47.29")), m(D("8412.66")), m(D("134.08"))
-mkt_cc = m(cc_btg_inv + cc_btg_bank + cc_nubank + cc_intl)
+# BTG Banking só tem saldo em conta e, como no real, nenhuma tabela na
+# carteira: aparece apenas nos resumos (instituição e mercado Conta Corrente).
+# O parser infere a conta corrente dela; H7 confere a inferência.
+cc_btg_inv, cc_btg_bank = m(D("47.29")), m(D("8412.66"))
+mkt_cc = m(cc_btg_inv + cc_btg_bank + cc_intl)
 transito = m(D("318.40"))
 
 # ---------------- Instituições ----------------
 inst_btg_inv  = m(mkt_rv + tot_cdb + tot_ntnbp + tot_ntnb1 + mkt_cripto + cc_btg_inv + transito)
 inst_btg_bank = cc_btg_bank
-inst_nubank   = m(cc_nubank + tot_lca + tot_rdb + tot_ltn + mkt_fundos)
+inst_nubank   = m(tot_lca + tot_rdb + tot_ltn + mkt_fundos)
 total = m(inst_btg_inv + inst_btg_bank + inst_intl + inst_nubank)
 
 # ---------------- Classes onshore ----------------
@@ -126,10 +129,22 @@ cls_rv   = m(tot_acoes + tot_aluguel)
 cls_alt  = m(tot_fiis + mkt_cripto)
 tot_classes = m(cls_pre + cls_infl + cls_pos + cls_mm + cls_rv + cls_alt)
 
+# ---------------- Liquidez Onshore ----------------
+# Faixas de resgate das instituições onshore, com o trânsito numa faixa própria,
+# como no real. Fecha com Σ(instituições onshore): invariante soft S1.
+liquidez = [
+    ("De 0 a 1 dias",       m(cc_btg_inv + cc_btg_bank + fundos_rows[0][4])),
+    ("De 2 a 5 dias",       m(mkt_rv + mkt_cripto)),
+    ("Até 30 dias",         fundos_rows[1][4]),
+    ("1 ano a 5 anos",      m(tot_cdb + tot_lca + tot_rdb + tot_ltn)),
+    ("Acima de 5 anos",     m(tot_ntnbp + tot_ntnb1)),
+    ("Valores em Trânsito", transito),
+]
+
 # ================= VERIFICAÇÃO =================
 TOL = D("0.05")
 inst_onshore = m(inst_btg_inv + inst_btg_bank + inst_nubank)
-cc_onshore   = m(cc_btg_inv + cc_btg_bank + cc_nubank)
+cc_onshore   = m(cc_btg_inv + cc_btg_bank)
 checks = [
  ("H1 Σ(mercados) = total", m(mkt_rv+tot_etf+mkt_cc+mkt_cripto+mkt_rf+mkt_fundos+transito), total),
  ("H2 Σ(instituições) = total", m(inst_btg_inv+inst_btg_bank+inst_intl+inst_nubank), total),
@@ -137,10 +152,11 @@ checks = [
  ("H4 ações+FIIs+aluguel = Renda Variável", m(tot_acoes+tot_fiis+tot_aluguel), mkt_rv),
  ("H5 Σ(cripto) = CriptoAtivos", m(sum(r[3] for r in cripto_rows)), mkt_cripto),
  ("H6 Σ(ETF)+CC intl = BTG Internacional", m(tot_etf+cc_intl), inst_intl),
- ("H7 Σ(contas correntes) = Conta Corrente", m(cc_btg_inv+cc_btg_bank+cc_nubank+cc_intl), mkt_cc),
+ ("H7 Σ(contas correntes, inferida incl.) = Conta Corrente", m(cc_btg_inv+cc_btg_bank+cc_intl), mkt_cc),
  ("H8 Σ(RF por emissor) = Renda Fixa", m(sum(v for _,v in emis.values())), mkt_rf),
  ("H9 Σ(classes) = inst.onshore − CC onshore − trânsito", tot_classes, m(inst_onshore-cc_onshore-transito)),
  ("H10 Σ(fundos) = Fundos", m(sum(r[4] for r in fundos_rows)), mkt_fundos),
+ ("S1 Σ(liquidez onshore) = inst.onshore (soft)", m(sum(v for _,v in liquidez)), inst_onshore),
 ]
 print(f"{'INVARIANTE':52} {'OBTIDO':>14} {'ESPERADO':>14}  ")
 ok=True
@@ -169,8 +185,10 @@ json.dump({
  "rf_nubank": [[t,a,b,c,d,str(e),str(f),str(g),str(h)] for t,a,b,c,d,e,f,g,h in rf_nu_rows],
  "fundos": [[n,lq,str(p),str(q),str(sb)] for n,lq,p,q,sb in fundos_rows],
  "emissores": {k:[v[0],str(v[1])] for k,v in emis.items()},
+ "liquidez": {k:str(v) for k,v in liquidez},
  "etf": [[a,b,c,str(d),str(e),str(f),str(g),str(h)] for a,b,c,d,e,f,g,h in etf_rows], "tot_etf": str(tot_etf),
  "cripto": [[a,b,str(c),str(d)] for a,b,c,d in cripto_rows],
  "cc": {"BTG Investimentos": str(cc_btg_inv), "BTG Banking": str(cc_btg_bank),
-        "Nubank": str(cc_nubank), "BTG Internacional Investimentos": str(cc_intl)},
+        "BTG Internacional Investimentos": str(cc_intl)},
+ "cc_inferida": ["BTG Banking"],
 }, open("dados.json","w"), ensure_ascii=False, indent=1)

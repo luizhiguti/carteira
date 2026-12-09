@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -27,6 +28,7 @@ type dados struct {
 	ETF     [][]string        `json:"etf"`
 	Cripto  [][]string        `json:"cripto"`
 	CC      map[string]string `json:"cc"`
+	CCInf   []string          `json:"cc_inferida"` // instituições só com saldo, sem tabela na carteira
 }
 
 func loadDados(t *testing.T) dados {
@@ -109,7 +111,7 @@ func TestParseFixtureCounts(t *testing.T) {
 		"criptos": len(r.Crypto), "contas correntes": len(r.Cash), "aluguéis": len(r.StockLending),
 		"fundos": len(r.Funds),
 	}
-	want := map[string]int{"renda fixa": 8, "ações": 12, "FIIs": 6, "ETFs": 5, "criptos": 2, "contas correntes": 4,
+	want := map[string]int{"renda fixa": 8, "ações": 12, "FIIs": 6, "ETFs": 5, "criptos": 2, "contas correntes": 3,
 		"aluguéis": 2, "fundos": 2}
 	for k, w := range want {
 		if got[k] != w {
@@ -277,7 +279,10 @@ func TestParseFixtureCash(t *testing.T) {
 		}
 		seen[c.Institution] = true
 		eqDec(t, c.Institution+" saldo", c.Balance, want)
-		eqDate(t, c.Institution+" data", c.Date, "2026-03-12")
+		eqDate(t, c.Institution+" data", c.Date, "2026-03-12") // inferida: a data de referência
+		if inf := slices.Contains(d.CCInf, c.Institution); c.Inferred != inf {
+			t.Errorf("%s: Inferred = %v, quer %v", c.Institution, c.Inferred, inf)
+		}
 		wantMarket := MarketContaCorrente
 		if c.Institution == "BTG Internacional Investimentos" {
 			wantMarket = MarketInternacional

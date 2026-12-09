@@ -42,7 +42,7 @@ um ativo novo a cada import e o histórico quebra.
 | CDB, LCA, RDB | `RF:{TIPO}:{slug(emissor)}:{vencimento}:{slug(taxa)}` — `RF:LCA:…` |
 | Tesouro Direto | `RF:TD:{serie}:{vencimento}` — `RF:TD:NTN-B1:2055-05-15`, `RF:TD:LTN:2029-01-01` |
 | Fundo de investimento | `FUNDO:{slug(nome)}` — o PDF não traz CNPJ |
-| Conta corrente | `CC:{slug(instituicao)}` |
+| Conta corrente | `CC:{slug(instituicao)}` — inclusive a inferida de instituição sem tabela (specs/000) |
 | Aluguel de ações | não vira ativo — ver abaixo |
 
 `slug()` = maiúsculas, sem acento, não-alfanumérico vira `_`, colapsa repetidos.
@@ -185,7 +185,8 @@ create table positions (
   cost_basis     numeric(20,8),          -- ETF internacional e cripto
   liquidity_band text,                   -- D0_D1, D2_D5, ACIMA_5_ANOS, TRANSITO
   strategy       text,                   -- PRE_FIXADO, INFLACAO, POS_FIXADO, RENDA_VARIAVEL, ALTERNATIVO
-  priced_at      date not null           -- coluna "Atualização" da linha
+  priced_at      date not null,          -- coluna "Atualização" da linha
+  inferred       boolean not null default false  -- conta corrente sem tabela no PDF, valor do resumo (specs/000)
 );
 
 create index positions_snapshot on positions (snapshot_id);

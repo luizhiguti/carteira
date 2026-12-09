@@ -167,15 +167,15 @@ repositório corresponde a carteira real (ver ADR 0004).
 
 | # | Invariante | Verificado na fixture sintética |
 |---|---|---|
-| H1 | Σ(mercados) = total do patrimônio | 229.706,05 |
-| H2 | Σ(instituições) = total do patrimônio | 229.706,05 |
+| H1 | Σ(mercados) = total do patrimônio | 229.571,97 |
+| H2 | Σ(instituições) = total do patrimônio | 229.571,97 |
 | H3 | Σ(CDB, LCA, RDB) + Σ(Tesouro Direto) = mercado Renda Fixa | 2.557,45 + 2.087,02 + 706,81 + 3.740,64 + 5.749,22 + 2.523,20 = 17.364,34 |
 | H4 | Σ(ações) + Σ(FIIs) + Σ(aluguel.resultado_líquido) = mercado Renda Variável | 71.532,00 + 49.449,00 + 0,11 = 120.981,11 |
 | H5 | Σ(cripto) = mercado CriptoAtivos | 16.331,74 |
-| H6 | Σ(ETFs internacionais) + CC internacional = instituição BTG Internacional | 63.730,94 + 6,31 = 63.737,25 |
-| H7 | Σ(contas correntes) = mercado Conta Corrente | 8.412,66 + 47,29 + 134,08 + 6,31 = 8.600,34 |
+| H6 | Σ(ETFs internacionais) + CC internacional = instituição internacional (BTG Internacional) | 63.730,94 + 6,31 = 63.737,25 |
+| H7 | Σ(contas correntes, inferidas incluídas) = mercado Conta Corrente | 47,29 + 6,31 + 8.412,66 (inferida) = 8.466,26 |
 | H8 | Σ(renda fixa por emissor) = mercado Renda Fixa | 12.013,06 + 2.418,77 + 138,68 + 2.087,02 + 706,81 = 17.364,34 |
-| H9 | Σ(classes onshore) = Σ(instituições onshore) − CC onshore − valores em trânsito | 165.968,80 − 8.594,03 − 318,40 = 157.056,37 |
+| H9 | Σ(classes onshore) = Σ(instituições onshore) − CC onshore − valores em trânsito | 165.834,72 − 8.459,95 − 318,40 = 157.056,37 |
 | H10 | Σ(fundos de investimento) = mercado Fundos | 1.519,92 + 859,26 = 2.379,18 |
 
 H3 cobre a renda fixa bancária (lista fechada em `specs/002`) e o Tesouro,
@@ -183,12 +183,23 @@ inclusive a série impressa sem o prefixo `TESOURO DIRETO - ` (`LTN`). O mercado
 aparece como `Fundos` nas páginas de resumo e como `Fundos de Investimento` no
 subtítulo da carteira: são o mesmo.
 
+**Conta corrente inferida.** Instituição que só tem saldo em conta (BTG
+Banking, um banco comercial) não ganha tabela nas páginas da carteira: aparece
+apenas nos resumos, por instituição e no mercado Conta Corrente. Toda
+instituição do resumo sem nenhuma tabela na carteira vira uma conta corrente
+inferida, com o valor do resumo e a data de referência. H7 é o que confere a
+inferência: se aquele dinheiro não fosse conta corrente, o mercado não fecha.
+
+**Onshore e offshore.** Instituição offshore é a que tem posição na seção
+Internacional da carteira (ETF ou conta corrente internacional); as demais do
+resumo são onshore (H6, H9, S1).
+
 ### Soft — geram warning, não bloqueiam
 
 | # | Invariante | Observação |
 |---|---|---|
 | S1 | Liquidez Onshore total = Σ(instituições onshore) | Relatórios reais já apresentaram divergência interna nessa seção, com a instituição internacional aparecendo com saldo diferente do da conta corrente internacional. Inconsistência da fonte, não do parser. |
-| S2 | Σ(percentuais) de cada tabela = 100% | Arredondamento a 2 casas quase nunca fecha exato. |
+| S2 | Σ(percentuais) de cada tabela = 100% | Arredondamento a 2 casas quase nunca fecha exato: a folga é 0,005 ponto percentual por linha, o máximo que o arredondamento explica. |
 
 ## Anomalias conhecidas da fonte
 

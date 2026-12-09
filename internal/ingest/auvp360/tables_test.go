@@ -138,16 +138,21 @@ func TestDetectTablesMultiLineCellByFontSize(t *testing.T) {
 	}
 }
 
+// O rótulo da instituição vale para as tabelas abaixo dele, inclusive na
+// página seguinte da mesma seção, até o próximo rótulo.
 func TestDetectTablesInstitutionPerTable(t *testing.T) {
-	ts := fixtureTables(t, "Conta Corrente")
+	ts := fixtureTables(t, "Renda Fixa")
 	var got []string
 	for _, tb := range ts {
 		got = append(got, tb.Institution+"/"+tb.Title+fmt.Sprintf("/%d", len(tb.Rows)))
 	}
 	want := []string{
-		"BTG Investimentos/Conta Corrente de Investimentos/1",
-		"BTG Banking/Conta Corrente de Investimentos/1",
-		"Nubank/Conta Corrente de Investimentos/1",
+		"BTG Investimentos/CDB/3",
+		"BTG Investimentos/TESOURO DIRETO - NTNB-P/1",
+		"BTG Investimentos/TESOURO DIRETO - NTN-B1/1",
+		"Nubank/LCA/1",
+		"Nubank/RDB/1",
+		"Nubank/LTN/1",
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("tabelas = %q, quer %q", got, want)

@@ -1,12 +1,12 @@
 {
- "total": "229706.05",
+ "total": "229571.97",
  "fx": "5.42",
  "fx_date": "2026-03-10",
  "ref": "2026-03-12",
  "mercados": {
   "Renda Variável": "120981.11",
   "Internacional": "63730.94",
-  "Conta Corrente": "8600.34",
+  "Conta Corrente": "8466.26",
   "CriptoAtivos": "16331.74",
   "Renda Fixa": "17364.34",
   "Fundos": "2379.18",
@@ -16,7 +16,7 @@
   "BTG Investimentos": "149725.85",
   "BTG Banking": "8412.66",
   "BTG Internacional Investimentos": "63737.25",
-  "Nubank": "7830.29"
+  "Nubank": "7696.21"
  },
  "classes": {
   "Pré-fixado": "4941.97",
@@ -294,6 +294,14 @@
    "706.81"
   ]
  },
+ "liquidez": {
+  "De 0 a 1 dias": "9979.87",
+  "De 2 a 5 dias": "137312.85",
+  "Até 30 dias": "859.26",
+  "1 ano a 5 anos": "7874.48",
+  "Acima de 5 anos": "9489.86",
+  "Valores em Trânsito": "318.40"
+ },
  "etf": [
   [
    "Total Stock Market ETF Vanguard",
@@ -364,7 +372,9 @@
  "cc": {
   "BTG Investimentos": "47.29",
   "BTG Banking": "8412.66",
-  "Nubank": "134.08",
   "BTG Internacional Investimentos": "6.31"
- }
+ },
+ "cc_inferida": [
+  "BTG Banking"
+ ]
 }

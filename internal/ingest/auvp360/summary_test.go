@@ -16,6 +16,7 @@ type resumoDados struct {
 	Instituicoes orderedMap
 	Mercados     orderedMap
 	Classes      orderedMap
+	Liquidez     orderedMap
 	Emissores    []struct {
 		Name   string
 		Assets int
@@ -55,12 +56,13 @@ func loadResumo(t *testing.T) resumoDados {
 		Instituicoes orderedMap                    `json:"instituicoes"`
 		Mercados     orderedMap                    `json:"mercados"`
 		Classes      orderedMap                    `json:"classes"`
+		Liquidez     orderedMap                    `json:"liquidez"`
 		Emissores    map[string][2]json.RawMessage `json:"emissores"`
 	}
 	if err := json.Unmarshal(b, &raw); err != nil {
 		t.Fatal(err)
 	}
-	r := resumoDados{Total: raw.Total, Instituicoes: raw.Instituicoes, Mercados: raw.Mercados}
+	r := resumoDados{Total: raw.Total, Instituicoes: raw.Instituicoes, Mercados: raw.Mercados, Liquidez: raw.Liquidez}
 	for _, c := range raw.Classes {
 		if c.Name != "total" {
 			r.Classes = append(r.Classes, c)
@@ -117,6 +119,7 @@ func TestParseFixtureSummary(t *testing.T) {
 	eqAllocations(t, "instituições", s.Institutions, d.Instituicoes)
 	eqAllocations(t, "mercados", s.Markets, d.Mercados)
 	eqAllocations(t, "classes", s.Classes, d.Classes)
+	eqAllocations(t, "liquidez", s.Liquidity, d.Liquidez)
 	if len(s.Issuers) != len(d.Emissores) {
 		t.Fatalf("%d emissores, quer %d", len(s.Issuers), len(d.Emissores))
 	}
@@ -136,7 +139,7 @@ func TestParseFixtureSummary(t *testing.T) {
 		}
 	}
 	for what, as := range map[string][]Allocation{"instituições": s.Institutions, "mercados": s.Markets,
-		"classes": s.Classes, "emissores": s.Issuers} {
+		"liquidez": s.Liquidity, "classes": s.Classes, "emissores": s.Issuers} {
 		percentsNear100(t, what, as)
 	}
 }
@@ -162,6 +165,27 @@ func TestParseSummaryRequiresInstitutionsAndMarkets(t *testing.T) {
 	}
 }
 
+// Instituição que só tem saldo em conta não ganha tabela na carteira: aparece
+// só nos resumos. Vira conta corrente inferida; quem tem tabela não ganha.
+func TestInferCashOnlyInstitutions(t *testing.T) {
+	ref := ymd(t, "2026-03-12")
+	r := &Report{ReferenceDate: ref,
+		Stocks: []Equity{{Institution: "Corretora"}},
+		Summary: Summary{Institutions: []Allocation{
+			{Name: "Corretora", Value: decimal.RequireFromString("100")},
+			{Name: "Banco", Value: decimal.RequireFromString("8.5")},
+		}}}
+	inferCash(r)
+	if len(r.Cash) != 1 {
+		t.Fatalf("Cash = %+v, quer só a do Banco", r.Cash)
+	}
+	c := r.Cash[0]
+	if c.Institution != "Banco" || !c.Inferred || c.Market != MarketContaCorrente ||
+		!c.Date.Equal(ref) || c.Balance.String() != "8.5" {
+		t.Errorf("Cash = %+v", c)
+	}
+}
+
 func TestParseSummaryReal(t *testing.T) {
 	forEachRealPDF(t, func(t *testing.T, pdf []byte) {
 		r, err := Parse(pdf)
@@ -173,7 +197,7 @@ func TestParseSummaryReal(t *testing.T) {
 			t.Fatal("resumo sem total, instituições ou mercados")
 		}
 		for what, as := range map[string][]Allocation{"instituições": s.Institutions, "mercados": s.Markets,
-			"classes": s.Classes, "emissores": s.Issuers} {
+			"liquidez": s.Liquidity, "classes": s.Classes, "emissores": s.Issuers} {
 			for _, a := range as {
 				if a.Name == "" || a.Value.IsNegative() {
 					t.Errorf("%s: linha sem nome ou com valor negativo", what)

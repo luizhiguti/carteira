@@ -122,11 +122,17 @@ type Crypto struct {
 }
 
 // Cash é o saldo de uma conta corrente, onshore ou internacional.
+//
+// Inferred: a instituição só tem saldo em conta e o PDF não lhe dá tabela na
+// carteira, só a lista nos resumos. O saldo é o valor dela no resumo, a data é
+// a de referência, e a invariante H7 confere que o dinheiro está mesmo no
+// mercado Conta Corrente.
 type Cash struct {
 	Institution string
 	Market      string // MarketContaCorrente ou MarketInternacional
 	Date        time.Time
 	Balance     decimal.Decimal
+	Inferred    bool
 }
 
 // StockLending é um contrato de aluguel de ações. As ações emprestadas já

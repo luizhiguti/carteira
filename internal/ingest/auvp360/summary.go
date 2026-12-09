@@ -16,9 +16,17 @@ type Summary struct {
 	Total        decimal.Decimal // "Total do patrimônio", da Visão do patrimônio
 	Institutions []Allocation    // página Instituições
 	Markets      []Allocation    // Distribuição por mercado
+	Liquidity    []Allocation    // Liquidez Onshore, agregada, por faixa de prazo; vazia sem a página
 	Classes      []Allocation    // Classes de ativos Onshore, agregada; vazia sem a página
 	Issuers      []Allocation    // Renda Fixa Onshore por emissor; vazia sem a página
 }
+
+// Nomes de mercado nas páginas de resumo. Coincidem com os subtítulos da
+// carteira (MarketRendaFixa…), exceto Fundos.
+const (
+	SummaryMarketFundos   = "Fundos" // MarketFundos na carteira
+	SummaryMarketTransito = "Valores em Trânsito"
+)
 
 // Allocation é uma linha de tabela de resumo.
 type Allocation struct {
@@ -44,8 +52,8 @@ type summaryPage struct {
 
 // A Visão do patrimônio repete instituições e mercados lado a lado, com nomes
 // truncados ("BTG Internacional Inve…"): as páginas próprias são a fonte.
-// Classes e emissores podem faltar numa carteira sem renda fixa onshore; aí
-// as invariantes H8 e H9 comparam com zero e acusam se não deveriam.
+// Liquidez, classes e emissores podem faltar numa carteira sem ativo onshore
+// do tipo; aí as invariantes comparam com zero e acusam se não deveriam.
 var summaryPages = []summaryPage{
 	{title: "Instituições", subtitle: "Alocação por instituições", required: true,
 		labels: []string{"Instituição", "Percentual", "Moeda", "Valor bruto"},
@@ -53,6 +61,9 @@ var summaryPages = []summaryPage{
 	{title: "Distribuição por mercado", subtitle: "Alocação dos ativos", required: true,
 		labels: []string{"Mercados", "Percentual", "Moeda", "Valor bruto"},
 		dst:    func(s *Summary) *[]Allocation { return &s.Markets }},
+	{title: "Liquidez Onshore", subtitle: "Carteira por Liquidez Onshore",
+		labels: []string{"Período", "Percentual", "Valor bruto"},
+		dst:    func(s *Summary) *[]Allocation { return &s.Liquidity }},
 	{title: "Classes de ativos Onshore", subtitle: "Alocação por Estratégia Onshore",
 		labels: []string{"Classes/Estratégias", "Percentual", "Valor bruto"},
 		dst:    func(s *Summary) *[]Allocation { return &s.Classes }},
@@ -127,6 +138,44 @@ func summaryAllocations(s Section, p summaryPage) ([]Allocation, error) {
 		out = append(out, a)
 	}
 	return out, nil
+}
+
+// inferCash cria a conta corrente das instituições do resumo que não têm
+// tabela nenhuma na carteira (specs/001): no relatório real são as que só têm
+// saldo em conta (BTG Banking, um banco comercial). Roda depois das tabelas.
+func inferCash(r *Report) {
+	held := map[string]bool{}
+	mark := func(inst string) { held[inst] = true }
+	for _, x := range r.Stocks {
+		mark(x.Institution)
+	}
+	for _, x := range r.REITs {
+		mark(x.Institution)
+	}
+	for _, x := range r.ETFs {
+		mark(x.Institution)
+	}
+	for _, x := range r.FixedIncome {
+		mark(x.Institution)
+	}
+	for _, x := range r.Funds {
+		mark(x.Institution)
+	}
+	for _, x := range r.Crypto {
+		mark(x.Institution)
+	}
+	for _, x := range r.Cash {
+		mark(x.Institution)
+	}
+	for _, x := range r.StockLending {
+		mark(x.Institution)
+	}
+	for _, a := range r.Summary.Institutions {
+		if !held[a.Name] {
+			r.Cash = append(r.Cash, Cash{Institution: a.Name, Market: MarketContaCorrente,
+				Date: r.ReferenceDate, Balance: a.Value, Inferred: true})
+		}
+	}
 }
 
 // parseSummaryValue lê o valor bruto de uma tabela de resumo, que às vezes

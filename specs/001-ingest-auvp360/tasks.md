@@ -42,11 +42,12 @@
 
 - [x] Páginas-resumo: mercados, instituições, emissores e classes onshore
       (insumo de H1, H2, H6–H10)
-- [ ] `reconcile.go` com as 10 invariantes hard
-- [ ] 2 invariantes soft com log de warning
-- [ ] Tolerância configurável, default R$ 0,05
-- [ ] Erro descritivo: invariante, esperado, obtido, diferença
-- [ ] Fixtures sintéticas violando cada invariante
+- [x] Conta corrente inferida de instituição sem tabela na carteira
+- [x] `reconcile.go` com as 10 invariantes hard
+- [x] 2 invariantes soft com log de warning
+- [x] Tolerância configurável, default R$ 0,05
+- [x] Erro descritivo: invariante, esperado, obtido, diferença
+- [x] Fixtures sintéticas violando cada invariante
 
 ## Golden
 

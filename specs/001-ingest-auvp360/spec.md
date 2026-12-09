@@ -100,6 +100,10 @@ subtítulo da carteira. O nome do fundo quebra em várias linhas na mesma fonte.
 Quantidade com 12–14 casas decimais. Não trunque.
 
 **Conta Corrente** — `Data · Saldo`
+Só a conta da corretora tem tabela. Instituição que só tem saldo (BTG Banking,
+banco comercial) aparece apenas nos resumos: o parser cria a conta corrente
+dela, marcada como inferida, com o valor do resumo e a data de referência
+(ver `specs/000`, H7).
 
 ## Critérios de aceite
 
@@ -110,7 +114,8 @@ Quantidade com 12–14 casas decimais. Não trunque.
 2. Todas as invariantes hard de `000-overview` passam com tolerância R$ 0,05.
 3. Na fixture sintética: 8 posições de renda fixa (3 CDB, 1 LCA, 1 RDB e
    3 Tesouro, um deles `LTN` sem prefixo), 12 ações, 6 FIIs, 5 ETFs, 2 criptos,
-   2 fundos, 4 contas correntes e 2 contratos de aluguel.
+   2 fundos, 3 contas correntes (uma inferida, de instituição sem tabela) e
+   2 contratos de aluguel.
 4. Um PDF com uma linha corrompida faz o import falhar inteiro, com mensagem
    nomeando a seção e a linha.
 5. Reimportar o mesmo arquivo não cria snapshot duplicado.

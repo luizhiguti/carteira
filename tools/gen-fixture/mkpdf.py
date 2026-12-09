@@ -125,6 +125,14 @@ E += resumo("Distribuição por mercado", "Alocação dos ativos", merc_itens, d
             ["LEFT","CENTER","CENTER","RIGHT"], [210,90,70,100],
             ["Total","100,00%","",br(d["total"])])
 
+liq_itens = list(d["liquidez"].items())
+liq_tot = sum(D(v) for _, v in liq_itens)
+E += resumo("Liquidez Onshore", "Carteira por Liquidez Onshore", liq_itens, liq_tot,
+            ["Período","Percentual","Valor bruto"],
+            lambda k, v: [k, pct(v, liq_tot), "R$ " + br(v)],
+            ["LEFT","CENTER","RIGHT"], [280,90,100],
+            ["Total","100,00%","R$ " + br(liq_tot)], valores=True)
+
 c = d["classes"]
 cls_itens = [(k, v) for k, v in c.items() if k != "total"]
 E += resumo("Classes de ativos Onshore", "Alocação por Estratégia Onshore", cls_itens, c["total"],
@@ -251,9 +259,9 @@ E += [Paragraph("BTG Investimentos", INST), Paragraph("CriptoAtivos", SEC),
           ["Total","","",br(d["mercados"]["CriptoAtivos"])]),
       Spacer(1,20)]
 E += head("Carteira de Investimentos", "Conta Corrente")
-for k in ["BTG Investimentos","BTG Banking","Nubank"]:
-    E += [Paragraph(k, INST), Paragraph("Conta Corrente de Investimentos", SEC),
-          tbl(["Data","Saldo"], [["12/03/2026", br(d["cc"][k])]], ["LEFT","RIGHT"], [330,140])]
+# Só a conta da corretora tem tabela; BTG Banking (só saldo) fica nos resumos.
+E += [Paragraph("BTG Investimentos", INST), Paragraph("Conta Corrente de Investimentos", SEC),
+      tbl(["Data","Saldo"], [["12/03/2026", br(d["cc"]["BTG Investimentos"])]], ["LEFT","RIGHT"], [330,140])]
 
 SimpleDocTemplate("visao360_sintetico_20260312.pdf", pagesize=A4,
                   leftMargin=18*mm, rightMargin=18*mm,
