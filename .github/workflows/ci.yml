@@ -1,9 +1,14 @@
-# Regressão do parser em CI (specs/001, tasks "Golden").
+# Regressão do parser em CI (specs/001, tasks "Golden") e testes de banco
+# (specs/002).
 #
 # Roda contra a fixture sintética versionada: TestGoldenFixture compara o
 # parse de testdata/fixture-sintetica.pdf byte a byte com o golden, e
 # TestReconcile* confere as invariantes. Os testes de relatório real fazem
 # t.Skip aqui: testdata/real*.pdf nunca está no repo (ADR 0004).
+#
+# Os testes de internal/store pulam sem DATABASE_URL; aqui o serviço postgres
+# garante que rodem. Credenciais descartáveis do container de CI, iguais às do
+# docker-compose.yml de dev — não são segredo.
 name: ci
 
 on:
@@ -17,6 +22,22 @@ permissions:
 jobs:
   go:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: carteira
+          POSTGRES_PASSWORD: carteira
+          POSTGRES_DB: carteira
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U carteira -d carteira"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://carteira:carteira@localhost:5432/carteira?sslmode=disable
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-go@v7

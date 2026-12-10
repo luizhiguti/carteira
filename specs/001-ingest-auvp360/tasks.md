@@ -59,8 +59,8 @@
 
 ## Persistência
 
-- [ ] Migrations (ver `specs/002-dominio-snapshot`)
-- [ ] `sqlc` configurado
+- [x] Migrations (ver `specs/002-dominio-snapshot`)
+- [x] `sqlc` configurado
 - [ ] Insert de snapshot + posições em transação única
 - [ ] `file_sha256` → 409 em duplicata
 - [ ] Versionamento por `reference_date` com `superseded_at`
