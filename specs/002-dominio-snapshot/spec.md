@@ -115,7 +115,8 @@ create table portfolios (
   account_id     uuid not null references accounts(id),
   name           text not null,
   target_cadence text not null default 'MONTHLY',  -- DAILY | WEEKLY | MONTHLY | AD_HOC
-  created_at     timestamptz not null default now()
+  created_at     timestamptz not null default now(),
+  unique (account_id, id)              -- alvo das FKs compostas (ver Notas)
 );
 
 create index portfolios_account on portfolios (account_id);
@@ -145,7 +146,7 @@ create table assets (
 create table snapshots (
   id             uuid primary key default gen_random_uuid(),
   account_id     uuid not null references accounts(id),
-  portfolio_id   uuid not null references portfolios(id),
+  portfolio_id   uuid not null,
   reference_date date not null,          -- campo "Atualização" do PDF
   generated_at   timestamptz,            -- "Gerado em" do PDF
   source_id      text not null references sources(id),
@@ -161,7 +162,9 @@ create table snapshots (
   risk_profile   text,
   raw_text       text,                   -- texto extraído, para debug
   imported_at    timestamptz not null default now(),
-  superseded_at  timestamptz
+  superseded_at  timestamptz,
+  unique (account_id, id),
+  foreign key (account_id, portfolio_id) references portfolios (account_id, id)
 );
 
 create unique index snapshots_active_per_date
@@ -174,7 +177,7 @@ create unique index snapshots_file_hash
 create table positions (
   id             uuid primary key default gen_random_uuid(),
   account_id     uuid not null references accounts(id),
-  snapshot_id    uuid not null references snapshots(id) on delete cascade,
+  snapshot_id    uuid not null,
   asset_id       uuid not null references assets(id),
   institution_id uuid not null references institutions(id),
   quantity       numeric(30,14) not null,
@@ -186,7 +189,9 @@ create table positions (
   liquidity_band text,                   -- D0_D1, D2_D5, ACIMA_5_ANOS, TRANSITO
   strategy       text,                   -- PRE_FIXADO, INFLACAO, POS_FIXADO, RENDA_VARIAVEL, ALTERNATIVO
   priced_at      date not null,          -- coluna "Atualização" da linha
-  inferred       boolean not null default false  -- conta corrente sem tabela no PDF, valor do resumo (specs/000)
+  redemption_text text,                  -- prazo de resgate do fundo como impresso: 'D+1'
+  inferred       boolean not null default false, -- conta corrente sem tabela no PDF, valor do resumo (specs/000)
+  foreign key (account_id, snapshot_id) references snapshots (account_id, id) on delete cascade
 );
 
 create index positions_snapshot on positions (snapshot_id);
@@ -196,25 +201,33 @@ create index positions_account on positions (account_id);
 create table stock_lending_contracts (
   id             uuid primary key default gen_random_uuid(),
   account_id     uuid not null references accounts(id),
-  snapshot_id    uuid not null references snapshots(id) on delete cascade,
+  snapshot_id    uuid not null,
   asset_id       uuid not null references assets(id),
+  institution_id uuid not null references institutions(id),
   quantity       numeric(30,14) not null,
   side           text not null,          -- DOADOR, TOMADOR
   operation_date date not null,
   maturity_date  date not null,
   annual_rate    numeric(10,6),
   reference_value numeric(20,8),
+  transfer_value numeric(20,8),          -- "Valor de repasse"
   contracted_value numeric(20,8),
-  net_result     numeric(20,8) not null
+  net_result     numeric(20,8) not null,
+  foreign key (account_id, snapshot_id) references snapshots (account_id, id) on delete cascade
 );
+
+create index stock_lending_contracts_snapshot on stock_lending_contracts (snapshot_id);
 
 create table import_warnings (
   id          uuid primary key default gen_random_uuid(),
   account_id  uuid not null references accounts(id),
-  snapshot_id uuid not null references snapshots(id) on delete cascade,
+  snapshot_id uuid not null,
   code        text not null,             -- S1, S2, IMPLAUSIBLE_MATURITY
-  message     text not null
+  message     text not null,
+  foreign key (account_id, snapshot_id) references snapshots (account_id, id) on delete cascade
 );
+
+create index import_warnings_snapshot on import_warnings (snapshot_id);
 ```
 
 ## Notas
@@ -228,8 +241,15 @@ create table import_warnings (
 - **`account_id` denormalizado nas tabelas filhas** é redundante hoje: dá para
   chegar nele por `positions → snapshots → portfolios`. A redundância existe
   para permitir ligar Row Level Security depois sem migração de dados, e de
-  quebra evita três joins em toda query. Manter consistente por trigger ou por
-  disciplina no repositório — nunca deixar o chamador escolher.
+  quebra evita três joins em toda query. A consistência é garantida pelo banco
+  com **FKs compostas**: `portfolios` e `snapshots` expõem `unique (account_id,
+  id)`, e cada filha referencia `(account_id, portfolio_id)` ou `(account_id,
+  snapshot_id)`. Uma posição com `account_id` diferente do do seu snapshot é
+  rejeitada no insert — sem trigger, e sem depender do chamador.
+- `stock_lending_contracts` guarda a instituição e o valor de repasse, como o
+  PDF os imprime. `positions.redemption_text` guarda o prazo de resgate do
+  fundo (`D+1`) como veio; não é `liquidity_band`, que é a classificação da
+  página de Liquidez.
 - `sources` como tabela em vez de enum: um SaaS terá um parser por corretora, e
   as invariantes de reconciliação pertencem à fonte. As dez invariantes atuais
   são do `AUVP_360`, não do domínio.
